@@ -3,105 +3,104 @@
 Failover Routing Visualizer · Weiterentwicklung nach der Bachelorarbeit ·
 Stand: 29. November 2026
 
-Nach der Bachelorarbeit wurde der Visualizer an fünf Stellen
-weiterentwickelt. Alle fünf lassen sich ohne Anmeldung und Installation in
-einer öffentlichen Demo ausprobieren:
-**[routing-simulator-weiterentwicklung.onrender.com](https://routing-simulator-weiterentwicklung.onrender.com/)**.
-Sie ist ein eigener, als „Weiterentwicklung nach der Abgabe“ gekennzeichneter
-Dienst aus dem Zweig
-[`demo/weiterentwicklung`](https://github.com/sammo3332/routing-simulator-hci-concept/tree/demo/weiterentwicklung).
-In `main` und in der ursprünglichen Webanwendung ist davon nur das Verschieben
-einzelner Knoten enthalten, noch ohne die Korrekturen aus Punkt 2. Die
-Referenzstände der Arbeit sind unverändert. Die Benutzerstudie bezieht sich
-auf den damals untersuchten Stand; die neuen Funktionen wurden nicht mit
-Nutzenden geprüft.
+Nach der Abgabe habe ich den Visualizer an fünf Stellen weiterentwickelt. Drei
+Punkte gehen, soweit ich mich erinnere, auf Rückmeldungen aus der
+Abschlusspräsentation zurück (graue Kanten, Knoten verschieben, Bildexport),
+einer auf einen besprochenen Anwendungsfall (Szenarien), und das
+Windows-Programm war mein eigener Wunsch. Am abgegebenen Stand habe ich nichts
+verändert: Die Referenzstände der Arbeit sind gesichert, und `main` hat
+denselben Code wie vorher.
 
-**Zur Demo:** Der kostenlose Dienst startet nach einer Pause langsamer;
-Sitzungen liegen nur im Arbeitsspeicher, Szenarien daher als Datei speichern.
-Grenzen: 1 MiB, 300 Knoten, 1000 Kanten; die Ausfallsuche bricht nach 20 Sekunden
-ohne Ergebnis ab. Keine vertraulichen Daten hochladen. Testdateien:
-[`tests/fixtures/`](https://github.com/sammo3332/routing-simulator-hci-concept/tree/demo/weiterentwicklung/tests/fixtures).
-Das Windows-Programm (Punkt 4) gibt es nur als
-[Windows-Testpaket](../../README.md#windows-testpaket).
+Vier der fünf Punkte lassen sich direkt im Browser ausprobieren, ohne Anmeldung
+und ohne Installation:
+[routing-simulator-weiterentwicklung.onrender.com](https://routing-simulator-weiterentwicklung.onrender.com/).
+Die Demo ist ein eigener Dienst und oben als „Weiterentwicklung nach der
+Abgabe“ gekennzeichnet. Das Windows-Programm gibt es separat. In der
+ursprünglichen Webanwendung ist von den fünf Punkten nur das Verschieben
+einzelner Knoten enthalten, noch ohne die Korrekturen aus Punkt 2.
 
-## 1. Graue Kanten sind besser zu erkennen
+## 1. Graue Kanten besser sichtbar
 
-In der Abschlusspräsentation kam nach meiner Erinnerung die Rückmeldung, dass
-die grauen Kanten über den Beamer kaum zu sehen waren, besonders bei „Keine
-Route hervorheben“. Kanten ohne Route sind jetzt deckend in einem helleren,
-schon vorhandenen Grau gezeichnet, die Legende nennt sie „Kante ohne Route“.
-Am deutlichsten: `synthetic_50_nodes.json` mit „Keine Route hervorheben“.
+Kanten ohne Route waren so dunkel und durchscheinend gezeichnet, dass sie sich
+auf einem Beamer kaum erkennen ließen. Bei „Keine Route hervorheben“ betraf das
+die ganze Topologie. Jetzt sind sie deckend und heller gezeichnet, in einem Grau,
+das es in der Oberfläche schon gab, und die Legende erklärt sie als „Kante ohne
+Route“. Den Unterschied sieht man am besten mit `synthetic_50_nodes.json` und
+„Keine Route hervorheben“.
 
 | Vorher | Nachher |
 |---|---|
-| <img src="screenshots/paket-1/gross_keine_route_vorher.png" width="240" alt="50 Knoten mit „Keine Route hervorheben“, vorher"> | <img src="screenshots/paket-1/gross_keine_route_nachher.png" width="240" alt="50 Knoten mit „Keine Route hervorheben“, nachher"> |
+| <img src="screenshots/paket-1/gross_keine_route_vorher.png" width="220" alt="50 Knoten mit „Keine Route hervorheben“, vorher"> | <img src="screenshots/paket-1/gross_keine_route_nachher.png" width="220" alt="50 Knoten mit „Keine Route hervorheben“, nachher"> |
 
-## 2. Einzelne Knoten lassen sich verschieben
+## 2. Knoten verschieben
 
-Auch der Wunsch, einzelne Knoten zu verschieben, geht nach meiner Erinnerung
-auf die Abschlusspräsentation zurück. Die Funktion war schon in `main`, hatte
-aber drei Schwächen: Knoten ließen sich aus der Graphfläche ziehen, der
-Tooltip erschien bei weit verschobenen Knoten an der falschen Stelle, und
-Pfeilspitzen der Aboreszenz verschwanden unter dem Knoten. Das ist behoben
-(`bonsai_routing_failure.json`, „Bonsai (Greedy)“, Knoten ziehen).
+Einzelne Knoten ließen sich schon in `main` verschieben, aber mit drei
+Schwächen: Man konnte sie aus der Zeichenfläche hinausziehen, der Tooltip eines
+weit verschobenen Knotens erschien an der falschen Stelle, und die Pfeilspitzen
+der Arboreszenz verschwanden unter dem Knoten. Das ist behoben. Gut zu sehen ist
+es mit `bonsai_routing_failure.json` und „Bonsai (Greedy)“: einen Knoten ziehen
+und mit „Knotenpositionen zurücksetzen“ wieder zurückholen.
 
-## 3. Szenarien lassen sich speichern und wieder laden
+## 3. Szenarien speichern und laden
 
 Ein besprochener Anwendungsfall war, eine Konfiguration weiterzugeben und auf
-einem anderen Rechner mit denselben Einstellungen und Ausfällen zu öffnen. Neu
-sind „Szenario speichern“ und „Szenario laden“. Die JSON-Datei enthält
-Topologie, Zielknoten, Verfahren, Metrik, Ausfälle, Namensanzeige und manuell
-verschobene Knotenpositionen; beim Laden werden alle Ergebnisse neu berechnet.
+einem anderen Rechner mit denselben Einstellungen und Ausfällen zu öffnen.
+Bisher ging der Zustand beim Schließen verloren. Jetzt schreibt „Szenario
+speichern“ Topologie, Zielknoten, Verfahren, Metrik und Ausfälle in eine
+JSON-Datei, dazu die Namensanzeige und verschobene Knotenpositionen, und
+„Szenario laden“ stellt das wieder her. Die Ergebnisse stehen nicht in der
+Datei, sondern werden beim Laden neu berechnet. Zum Ausprobieren: Topologie
+laden, eine Kante ausfallen lassen, speichern, die Seite neu laden und die Datei
+wieder öffnen.
 
-## 4. Ein Windows-Programm, das auch ohne Internet läuft
+## 4. Ein Windows-Programm
 
-Das war mein eigener Ergänzungswunsch: das Werkzeug per Doppelklick starten,
-ohne zwei Terminals und ohne Internet. `FailoverRoutingVisualizer.exe` startet
-Oberfläche und Python-Kern in einem eigenen Fenster; der lokale Server ist nur
-vom eigenen Rechner erreichbar. Es ist nicht signiert (SmartScreen: „Weitere
-Informationen“, „Trotzdem ausführen“). Mehr in der
-[Windows-Anleitung](../WINDOWS_APP.md).
+Das war mein eigener Wunsch: Ich wollte das Werkzeug per Doppelklick starten
+können, ohne zwei Terminals und ohne Internetverbindung.
+`FailoverRoutingVisualizer.exe` öffnet die Oberfläche in einem eigenen Fenster.
+Python und Node.js sind dafür nicht nötig, und der lokale Server ist nur vom
+eigenen Rechner aus erreichbar. Das Programm ist nicht signiert, Windows kann
+deshalb warnen, und der Download von GitHub braucht eine Anmeldung
+([Anleitung](../../README.md#windows-testpaket)).
 
-## 5. Der Graph lässt sich als PNG oder SVG exportieren
+## 5. Graph als PNG oder SVG exportieren
 
-Auch ein Bildexport wurde nach meiner Erinnerung in der Abschlusspräsentation
-angeregt. Bisher gab es nur Bildschirmfotos des sichtbaren Ausschnitts samt
-Bedienelementen. „SVG“ und „PNG“ über dem Graphen laden jetzt ein Bild der
-gesamten Topologie im aktuellen Zustand herunter, mit Kopfzeile und Legende,
-unabhängig vom Zoom. Beim Bildexport wird das Routing nicht neu berechnet.
+Bisher blieb nur ein Bildschirmfoto, das lediglich den sichtbaren Ausschnitt
+samt Bedienelementen zeigt. Die Schaltflächen „SVG“ und „PNG“ über dem Graphen
+speichern jetzt ein Bild der gesamten Topologie im aktuellen Zustand, mit
+Kopfzeile und Legende und unabhängig vom Zoom. Beim Bildexport wird das Routing
+nicht neu berechnet. Zum Ausprobieren: Topologie laden, stark hineinzoomen und
+„PNG“ klicken.
 
-<img src="bildexport-beispiele/bonsai-ausfall.png" width="320" alt="Exportiertes Bild: Bonsai-Topologie mit einem Ausfall, Kopfzeile und Legende">
+<img src="bildexport-beispiele/bonsai-ausfall.png" width="280" alt="Exportiertes Bild: Bonsai-Topologie mit einem Ausfall, Kopfzeile und Legende">
 
-## Was geprüft ist und was nicht
+## Zur Demo
 
-**In der öffentlichen Demo** liefen am 29. November 2026 die Browserprüfungen
-des Repositories zu den Punkten 1, 2, 3 und 5 (auch Szenario speichern und
-laden, PNG- und SVG-Export): 129 von 129 bestanden, dazu 13 von
-13 Prüfungen der Schutzgrenzen. Punkt 4 lässt sich im Browser nicht prüfen.
+Der kostenlose Dienst startet nach einer Pause langsamer. Sitzungen liegen nur
+im Arbeitsspeicher des Servers und gehen mit der Zeit verloren; ein gespeichertes
+Szenario lässt sich danach wieder laden. Dateien dürfen höchstens 1 MiB groß
+sein, eine Topologie höchstens 300 Knoten und 1000 Kanten haben, und die
+Ausfallsuche bricht nach 20 Sekunden ohne Ergebnis ab. Bitte keine
+vertraulichen Daten hochladen. Testdateien liegen in
+[`tests/fixtures/`](https://github.com/sammo3332/routing-simulator-hci-concept/tree/demo/weiterentwicklung/tests/fixtures),
+der Code der Demo auf dem Zweig
+[`demo/weiterentwicklung`](https://github.com/sammo3332/routing-simulator-hci-concept/tree/demo/weiterentwicklung).
 
-**Automatisiert** bestanden am Code-Stand
-[`7cf4166`](https://github.com/sammo3332/routing-simulator-hci-concept/commit/7cf416607d83453f856b6e3ba5299f3f47f04241)
-alle Backend-, Frontend- und Browserprüfungen. Das Windows-Programm wurde im
-[Lauf Nr. 8](https://github.com/sammo3332/routing-simulator-hci-concept/actions/runs/45839046074)
-auf einem Windows-Server-Rechner von GitHub gebaut und im eigenen Fenster
-geprüft, auch bei gesperrtem Internetzugang.
+## Was geprüft ist und was offen bleibt
 
-**Von Hand** habe ich auf meinem Windows-Rechner ausprobiert: Start, Szenario
-speichern und nach einem Neustart wiederherstellen, Laden und Neuberechnung
-ohne Internet sowie SVG und PNG speichern und öffnen, auch ohne Internet. Das
-hat funktioniert. Windows-Version und genaue Programmdatei habe ich nicht
-notiert; das war keine umfassende Abnahme.
+Die automatischen Tests laufen ohne Fehler, auch gegen die Demo. Das
+Windows-Programm habe ich außerdem selbst auf meinem Windows-Rechner
+ausprobiert: Start, Szenario speichern und nach einem Neustart wiederherstellen,
+Laden und Neuberechnung ohne Internet sowie SVG und PNG speichern und öffnen,
+auch ohne Internet. Das hat funktioniert. Windows-Version und genaue
+Programmdatei habe ich nicht notiert; eine umfassende Abnahme war das nicht.
 
-**Offen** sind eine Untersuchung mit Nutzenden, eine automatisierte Prüfung des
-Windows-Dialogs „Speichern unter“, Windows 10 und 11 auf einem
-Arbeitsplatzrechner, andere Browser als Chromium und WebView2 sowie eine
-Szenariodatei auf einem zweiten Rechner. Nicht behoben sind die lokale
-Absicherung des Windows-Programms, extreme Koordinaten und der Rechenaufwand
-außerhalb der Ausfallsuche; ungültige Zahlen in Anfragen sind auf dem
-Demo-Zweig behoben.
-
-Einzelheiten: [Übergabe](UEBERGABE.md), [Prüfbericht](PRUEFBERICHT.md) und die
-Paketdokumente [1](PAKET_1_KANTENLESBARKEIT.md),
-[2](PAKET_2_KNOTENVERSCHIEBEN.md), [3](PAKET_3_SZENARIEN.md),
-[4](PAKET_4_WINDOWS_APP.md) und [5](PAKET_5_BILDEXPORT.md).
-
+Mit Nutzenden habe ich die neuen Funktionen nicht untersucht, die Ergebnisse der
+Benutzerstudie beziehen sich auf den damals untersuchten Stand. Offen sind
+außerdem eine automatisierte Prüfung des Windows-Dialogs „Speichern unter“,
+Windows 10 und 11 auf einem Arbeitsplatzrechner, andere Browser als Chromium und
+WebView2 sowie eine Szenariodatei auf einem zweiten Rechner. Bekannte Schwächen,
+etwa bei sehr großen Topologien und bei der Absicherung des lokalen Servers im
+Windows-Programm, sind nicht behoben. Die Einzelheiten stehen im
+[Prüfbericht](PRUEFBERICHT.md), einen Überblick über alle Zweige gibt die
+[Übergabe](UEBERGABE.md).
