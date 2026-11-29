@@ -1,7 +1,17 @@
-# Produktionsdeployment für die Benutzerstudie
+# Deployment: Studiendienst und Demo
 
-Technische Beschreibung: 24. September 2026
-Einordnung der Studie ergänzt: 14. Oktober 2026
+Technische Beschreibung: 24. September 2026 ·
+Einordnung der Studie ergänzt: 14. Oktober 2026 ·
+Demo ergänzt: 29. November 2026
+
+Die Anwendung läuft auf Render in zwei getrennten Diensten: dem Studiendienst
+`routing-simulator-hci-concept`
+([Adresse](https://routing-simulator-hci-concept.onrender.com/)), der `main`
+nach jedem Commit baut und der Benutzerstudie diente, und der Demo
+`routing-simulator-weiterentwicklung`
+([Adresse](https://routing-simulator-weiterentwicklung.onrender.com/)), die
+die Weiterentwicklung nach der Abgabe zeigt und nur manuell aktualisiert wird.
+Bis „Betriebsgrenzen“ geht es um den Studiendienst, danach um die Demo.
 
 ## Referenzstand und tatsächliche Erhebung
 
@@ -35,31 +45,31 @@ erreichen denselben Prozess und damit denselben In-Memory-`SessionStore`.
 ## Repositorykonfiguration
 
 - `Dockerfile`: baut das React-Frontend und die Python-Laufzeit in getrennten
-  Stufen; das Endimage enthält keine Node-Entwicklungsumgebung.
+  Stufen; das Endimage enthält keine Node-Entwicklungsumgebung. Auf dem Zweig
+  `demo/weiterentwicklung` setzt es zusätzlich den Demo-Build und die Grenzen
+  der Demo.
 - `.dockerignore`: hält lokale Umgebungen, Tests und Dokumentation aus dem
   Build-Kontext heraus.
 - `backend/api.py`: bindet `dist` nach den API-Routen als statische Anwendung
   ein.
-- `render.yaml`: beschreibt einen Docker-Web-Service in Frankfurt, Plan
-  `free`, Healthcheck `/api/health` und Deployment nach jedem Commit.
+- `render.yaml`: beschreibt einen Docker-Web-Service in Frankfurt, Plan `free`,
+  Healthcheck `/api/health`. Auf `main` ist das der Studiendienst mit
+  Deployment nach jedem Commit, auf dem Demo-Zweig die Demo ohne automatisches
+  Deployment.
 
-## Öffentliche Instanz
+## Öffentliche Instanz des Studiendienstes
 
-Die Anwendung ist unter
-[routing-simulator-hci-concept.onrender.com](https://routing-simulator-hci-concept.onrender.com/)
-veröffentlicht. Render baut den in `render.yaml` beschriebenen Docker-Service
-aus dem Repository. Es wird genau eine Instanz mit einem Uvicorn-Prozess
-verwendet.
-
-Der kostenlose Dienst kann nach Inaktivität verzögert starten. Vor einem
-moderierten Test sollte `/api/health` deshalb einmal aufgerufen werden. Für eine
-unmoderierte Studie ist ein dauerhaft aktiver Plan vorzuziehen, wenn Kaltstarts
-die Aufgabenbearbeitung beeinträchtigen.
+Es läuft genau eine Instanz mit einem Uvicorn-Prozess. Der kostenlose Dienst
+kann nach Inaktivität verzögert starten; vor einem moderierten Test sollte
+`/api/health` deshalb einmal aufgerufen werden. Für eine unmoderierte Studie
+ist ein dauerhaft aktiver Plan vorzuziehen, wenn Kaltstarts die
+Aufgabenbearbeitung beeinträchtigen.
 
 ## Öffentlicher Smoke-Test
 
-Die Testversion darf erst an Teilnehmende verteilt werden, wenn diese Prüfungen
-auf der öffentlichen Basis-URL bestanden sind:
+Vor der Verteilung an die Teilnehmenden mussten diese Prüfungen auf der
+öffentlichen Basis-URL bestanden sein (die Studie ist abgeschlossen; die Liste
+bleibt als Funktionsprüfung nutzbar):
 
 1. `/` zeigt die vollständige Oberfläche.
 2. `/api/health` antwortet mit `{"status":"ok"}`.
@@ -80,118 +90,107 @@ auf der öffentlichen Basis-URL bestanden sind:
 - Keine personenbezogenen Daten in der Anwendung speichern.
 - Für künftige Studien einen festen Deployment-Stand verwenden und den
   verwendeten Commit dokumentieren.
-- Für Tests und Benutzerstudie ausschließlich die oben genannte Render-URL
-  verwenden.
+- Für die Benutzerstudie galt ausschließlich die Adresse des Studiendienstes.
+  Die Demo gehört nicht zur Studie.
 
-## Öffentliche Demo der Weiterentwicklung (nach der Abgabe)
+## Öffentliche Demo der Weiterentwicklung
 
-Stand der Beschreibung: 29. November 2026
+Die Demo baut den Zweig `demo/weiterentwicklung` im kostenlosen Render-Tarif
+und zeigt dauerhaft den Hinweis „Weiterentwicklung nach der Abgabe“. Vier der
+fünf Weiterentwicklungen lassen sich dort ohne Anmeldung ausprobieren: graue
+Kanten, Knoten verschieben, Szenarien und Bildexport. Das Windows-Programm
+gehört nicht dazu ([WINDOWS_APP.md](WINDOWS_APP.md)).
 
-Neben dem Dienst der Benutzerstudie gibt es einen zweiten, getrennten Dienst.
-Er zeigt die fünf Weiterentwicklungen nach der Abgabe, damit man sie ohne
-Anmeldung und Installation im Browser ausprobieren kann. Er gehört nicht zur
-Benutzerstudie und ersetzt den Studiendienst nicht; die letzte Betriebsgrenze
-oben („ausschließlich die oben genannte Render-URL“) gilt weiterhin für Tests
-und Studien im Sinne der Arbeit.
+Aktualisiert wird die Demo nur über Manual Deploy › Deploy latest commit im
+Render-Dashboard. Nach einer Codeänderung auf dem Zweig läuft deshalb noch der
+alte Stand, bis ein Deploy ausgelöst wird. Dass Auto-Deploy auf Off steht,
+lässt sich von außen nicht prüfen; die Einstellung steht im Dashboard.
 
-| | Studiendienst | Demo der Weiterentwicklung |
-|---|---|---|
-| Render-Dienst | `routing-simulator-hci-concept` | `routing-simulator-weiterentwicklung` |
-| Adresse | [routing-simulator-hci-concept.onrender.com](https://routing-simulator-hci-concept.onrender.com/) | [routing-simulator-weiterentwicklung.onrender.com](https://routing-simulator-weiterentwicklung.onrender.com/) |
-| Git-Zweig | `main` | `demo/weiterentwicklung` |
-| Deployment | nach jedem Commit | nur über „Manual Deploy“ |
-| Oberfläche | unverändert | dauerhafter Hinweis „Weiterentwicklung nach der Abgabe“ |
-| Zusätzliche Grenzen | keine | siehe unten |
+### Grenzen der Demo
 
-### Schutzmaßnahmen
+Die Grenzen stehen als Umgebungsvariablen im `Dockerfile` des Demo-Zweigs. Ohne
+sie verhält sich das Backend wie bisher (10 MiB je Datei, sonst keine Grenzen);
+das gilt auch für das Windows-Programm.
 
-Die Grenzen stehen als Umgebungsvariablen im `Dockerfile` dieses Zweigs.
-Ohne die Variablen verhält sich das Backend wie bisher (10 MiB je Datei, keine
-Grenze für Knoten, Kanten und Sitzungen); das gilt auch für das Windows-Programm.
+- `FRV_MAX_UPLOAD_BYTES` = 1 048 576: Größe jeder hochgeladenen Datei
+  (Topologie und Szenario), beim Lesen durchgesetzt.
+- `FRV_MAX_NODES` = 300, `FRV_MAX_EDGES` = 1000: Größe der Topologie. Bei
+  Szenarien wird sie vor der Neuberechnung geprüft; die Meldung nennt Anzahl
+  und Grenze.
+- `FRV_MAX_SESSIONS` = 100: Sitzungen im Arbeitsspeicher. Die am längsten
+  unbenutzte wird verworfen, ihr Besitzer erhält danach „session not found“.
+- `FRV_MAX_SEARCH_SECONDS` = 20: Zeitgrenze der Ausfallsuche.
+- `FRV_NOINDEX` = 1: `robots.txt` und Header `X-Robots-Tag: noindex, nofollow`.
 
-| Variable | Wert in der Demo | Wirkung |
-|---|---|---|
-| `FRV_MAX_UPLOAD_BYTES` | 1 048 576 | Größe jeder hochgeladenen Datei (Topologie und Szenario). Die Grenze wird beim Lesen durchgesetzt, nicht erst danach. |
-| `FRV_MAX_NODES`, `FRV_MAX_EDGES` | 300 und 1000 | Größe der Topologie. Bei Szenarien wird sie vor der Neuberechnung geprüft. Die Meldung nennt Anzahl und Grenze. |
-| `FRV_MAX_SESSIONS` | 100 | Zahl der im Arbeitsspeicher gehaltenen Sitzungen. Die am längsten unbenutzte wird verworfen; ihr Besitzer erhält dann „session not found“. |
-| `FRV_MAX_SEARCH_SECONDS` | 20 | Zeitgrenze der automatischen Ausfallsuche (siehe unten). |
-| `FRV_NOINDEX` | 1 | `robots.txt` und Header `X-Robots-Tag: noindex, nofollow`. |
+Unabhängig von diesen Einstellungen weist der Zweig nicht endliche Zahlen
+(`NaN`, `Infinity`) im Rumpf einer Anfrage mit 422 ab statt mit einem
+Serverfehler (Befund A6, Tests in `tests/test_demo_limits.py`).
 
-Zusätzlich gilt in diesem Zweig ohne Konfiguration: Nicht endliche Zahlen im
-Rumpf einer Anfrage (`NaN`, `Infinity`) werden mit 422 abgewiesen statt mit
-einem Serverfehler (Befund A6). Tests: `tests/test_demo_limits.py`.
+Eine Ausfallsuche über 20 Sekunden wird abgebrochen. Der Abbruch ist ein Fehler
+und kein Ergebnis: Die Antwort enthält weder „gefunden“ noch „nicht gefunden“,
+und die Oberfläche nennt im Bereich „Automatische Prüfung“ die bis dahin
+geprüften Kombinationen. Eine Suche, die rechtzeitig fertig wird, liefert
+dasselbe Ergebnis wie ohne Grenze, weil Reihenfolge und Prüfung der
+Kombinationen gleich bleiben (Test
+`test_search_that_finishes_in_time_is_identical_to_an_unlimited_one`).
 
-**Zeitgrenze der Ausfallsuche.** Eine Suche, die länger als 20 Sekunden dauert,
-wird abgebrochen. Der Abbruch ist ein Fehler und kein Ergebnis: Die Antwort
-enthält weder „gefunden“ noch „nicht gefunden“, und die Oberfläche zeigt im
-Bereich „Automatische Prüfung“ eine Meldung, die das ausdrücklich sagt und die
-Zahl der bis dahin geprüften Kombinationen nennt. Eine Suche, die rechtzeitig
-fertig wird, liefert genau dasselbe Ergebnis wie ohne Grenze, denn Reihenfolge
-und Prüfung der Kombinationen ändern sich nicht (Test
-`test_search_that_finishes_in_time_is_identical_to_an_unlimited_one`). Ohne die
-Variable gibt es keine Grenze, auch im Windows-Programm.
-
-Die Zahlen sind gewählt, nicht auf Render gemessen. Zur Einordnung: Lokal
-rechnete der Kern für 300 Knoten und 900 Kanten 0,14 s (kürzester Pfad) und
-0,35 s (Bonsai-Zerlegung); die kostenlose Render-Instanz ist deutlich
-langsamer.
-
-### Hinweis zur Übernahme nach `main`
-
-`Dockerfile` und `render.yaml` dieses Zweigs sind auf die Demo zugeschnitten:
-Das `Dockerfile` baut mit der Kennzeichnung und setzt die Grenzen, `render.yaml`
-nennt den Demo-Dienst. Der Zweig darf deshalb nicht unverändert nach `main`
-übernommen werden, sonst würde der Studiendienst bei seinem nächsten Deployment
-zur Demo. Übernommen werden könnten die Code-Änderungen (Schutzgrenzen,
-Zeitgrenze, Korrektur von A6), die ohne Einstellungen nichts begrenzen.
+Die Grenzen wurden gewählt, bevor auf Render gemessen wurde. Gemessen wurde
+danach ([Prüfbericht](weiterentwicklung/PRUEFBERICHT.md), Abschnitt 6.3): Die
+Ausfallsuche brauchte auf der kostenlosen Instanz rund 0,6 s je Kombination bei
+120 Knoten, ein Szenario mit 300 Knoten lud in 3,2 s. Lokal rechnet der Kern
+300 Knoten und 900 Kanten in 0,14 s (kürzester Pfad) und 0,35 s
+(Bonsai-Zerlegung). Größere Topologien können die Zeitgrenze deshalb
+erreichen, ohne dass ein Ergebnis vorliegt.
 
 ### Was die Demo nicht schützt
 
-- Der Rechenaufwand anderer Anfragen ist nur durch die Größengrenzen
-  begrenzt (Befund A2b: gemildert, nicht behoben). Die Ausfallsuche hat eine
-  Zeitgrenze; bei großen Topologien bricht sie deshalb oft ab, statt ein
-  Ergebnis zu liefern. Läuft eine Suche trotzdem aus dem Ruder, hilft ein
-  Neustart über **Manual Deploy › Restart service**.
+- Der Rechenaufwand anderer Anfragen ist nur durch die Größengrenzen begrenzt:
+  Die Dateigröße begrenzt für sich nicht die Rechenzeit (Befund A2b, hier
+  gemildert, nicht behoben). Läuft eine Suche trotzdem aus dem Ruder, hilft
+  Manual Deploy › Restart service.
 - Es gibt keine Anmeldung und keine Begrenzung der Anfragen je Absender. Die
   Adresse ist nicht indexiert, aber für alle erreichbar, die sie kennen.
-- Der kostenlose Plan hält den Dienst nach Inaktivität an. Beim nächsten Aufruf
-  dauert der Start spürbar länger, und alle Sitzungen sind verloren. Ein
-  gespeichertes Szenario lässt sich danach wieder laden.
-- Weitere offene Befunde bleiben offen (zum Beispiel A7b, B12, Einzelheiten im
-  [Prüfbericht](weiterentwicklung/PRUEFBERICHT.md)).
+- Nach Inaktivität hält der kostenlose Tarif den Dienst an. Der nächste Aufruf
+  startet langsamer, alle Sitzungen sind verloren; ein gespeichertes Szenario
+  lässt sich danach wieder laden.
+- Weitere Befunde bleiben offen, zum Beispiel A7b (extreme Koordinaten ergeben
+  einen leeren Graphen) und B12 (der lokale Server des Windows-Programms prüft
+  `Origin` und `Host` nicht), siehe
+  [Prüfbericht](weiterentwicklung/PRUEFBERICHT.md), Abschnitte 5.2 und 5.3.
 
-### Einrichtung in Render (einmalig, ohne Blueprint)
+### Übernahme nach `main`
 
-Der bestehende Dienst wird dabei nicht verändert.
+`Dockerfile` und `render.yaml` des Demo-Zweigs sind auf die Demo zugeschnitten.
+Der Zweig darf deshalb nicht unverändert nach `main` übernommen werden, sonst
+würde der Studiendienst bei seinem nächsten Deployment zur Demo. Übernommen
+werden könnten die Code-Änderungen: Schutz- und Zeitgrenzen begrenzen ohne
+Einstellungen nichts, die Korrektur von A6 wirkt immer.
 
-1. Im Render-Dashboard **New › Web Service** wählen, **Git Provider** und das
-   Repository `sammo3332/routing-simulator-hci-concept`.
-2. Eintragen: **Name** `routing-simulator-weiterentwicklung`, **Region**
-   Frankfurt (EU Central), **Branch** `demo/weiterentwicklung`, **Language**
-   Docker (Dockerfile-Pfad `./Dockerfile`), Plan **Free**.
-3. Unter **Advanced** den **Health Check Path** `/api/health` eintragen. Es
-   werden keine Umgebungsvariablen eingetragen; sie stehen im Dockerfile.
-4. **Deploy web service** wählen und den ersten Build abwarten (Reiter
-   **Deploys**).
-5. Unter **Settings › Auto-Deploy** die Option **Off** wählen. Spätere
-   Aktualisierungen laufen über **Manual Deploy › Deploy latest commit**.
+### Einrichtung in Render
 
-Der Dienst wurde am 29. November 2026 so eingerichtet (Tarif Free); der Name
-war frei, die Adresse lautet wie in der Tabelle oben. Dass **Auto-Deploy** auf
-**Off** steht, lässt sich von außen nicht prüfen; es steht in den Einstellungen
-des Dienstes.
+Einmalig und ohne Blueprint; der Studiendienst bleibt unberührt:
+
+1. Im Dashboard New › Web Service, Git Provider und das Repository
+   `sammo3332/routing-simulator-hci-concept` wählen.
+2. Name `routing-simulator-weiterentwicklung`, Region Frankfurt (EU Central),
+   Branch `demo/weiterentwicklung`, Language Docker (`./Dockerfile`), Instance
+   Type Free, unter Advanced der Health Check Path `/api/health`. Umgebungsvariablen
+   entfallen, sie stehen im `Dockerfile`.
+3. Nach dem ersten Build unter Settings › Auto-Deploy die Option Off wählen.
+
+So wurde der Dienst am 29. November 2026 eingerichtet; der Name war frei.
 
 ### Prüfung der Demo
 
 Beide Skripte laufen gegen die öffentliche Adresse und gehören nicht zu
 `pytest` oder zur CI. Sie legen Sitzungen an (das zweite über 100) und warten je
-einmal rund 20 Sekunden auf den Abbruch einer Ausfallsuche.
+einmal rund 20 Sekunden auf den Abbruch einer Ausfallsuche. Nach jeder
+Codeänderung gehören ein manueller Deploy und eine erneute Prüfung dazu.
 
 ```bash
 EXPECT_DEMO=1 node tests/browser/run-checks.cjs https://routing-simulator-weiterentwicklung.onrender.com/
 python3 tests/demo/api_checks.py https://routing-simulator-weiterentwicklung.onrender.com
 ```
 
-Am 29. November 2026 bestanden 129 von 129 Browserprüfungen und 13 von 13
-Prüfungen der Schutzgrenzen. Einzelheiten und Grenzen dieser Prüfung stehen im
+Ergebnisse und Grenzen der Prüfung stehen im
 [Prüfbericht](weiterentwicklung/PRUEFBERICHT.md), Abschnitt 6.

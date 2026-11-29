@@ -8,7 +8,7 @@ ab:
 - ungerichtete physische Topologie,
 - zwei gerichtete Bögen je physischer Kante,
 - globale Kantenkonnektivität `k`,
-- `k` vollständige arc-disjunkte Arboreszenzen,
+- `k` vollständige bogendisjunkte Arboreszenzen,
 - sequentielle Greedy-Konstruktion,
 - zirkuläre Baumreihenfolge ab `T1`,
 - physischer Linkausfall deaktiviert beide Richtungen,
@@ -36,7 +36,7 @@ Für `i = 1, ..., k` wächst `Ti` vom Ziel nach außen. Ein Kandidat `(u, v)` is
 zulässig, wenn `u` noch nicht zum Baum gehört, `v` bereits dazugehört und der
 Bogen noch unbenutzt ist. Kandidaten werden zuerst nach der resultierenden
 Baumtiefe, anschließend nach Knoten- und Kanten-ID sortiert. Zusätzlich müssen
-im verbleibenden Arc-Graphen ohne den Kandidaten noch mindestens `k-i`
+im verbleibenden Graphen der gerichteten Bögen ohne den Kandidaten noch mindestens `k-i`
 bogendisjunkte Wege von `u` zum Ziel existieren.
 
 Jeder fertige Baum enthält für jeden Nicht-Zielknoten genau einen nächsten Hop.
@@ -76,6 +76,10 @@ Die Bäume werden für eine Suche einmal ohne Fehler konstruiert und anschließe
 für alle Ausfallkombinationen wiederverwendet. Das entspricht statisch
 vorberechnetem Fast Failover und vermeidet unnötige Neuberechnungen.
 
+In der Demo bricht eine Suche nach 20 Sekunden mit einem Fehler ab und liefert
+kein Ergebnis, weder „gefunden“ noch „nicht gefunden“ (siehe
+[DEPLOYMENT.md](DEPLOYMENT.md)).
+
 ## Bewusste Grenzen
 
 - Bonsai nutzt Hop-Anzahl; importierte Kantengewichte beeinflussen den Builder
@@ -84,7 +88,7 @@ vorberechnetem Fast Failover und vermeidet unnötige Neuberechnungen.
 - Round-Robin und RR-Swapping sind nicht implementiert.
 - Die Kombinationssuche wächst kombinatorisch; die UI begrenzt sie derzeit auf
   höchstens drei gleichzeitige Ausfälle.
-- Die klassischen Resilienzaussagen für einzelne gerichtete Arc-Ausfälle lassen
+- Die klassischen Resilienzaussagen für den Ausfall einzelner gerichteter Bögen lassen
   sich nicht unverändert auf bidirektionale physische Linkausfälle übertragen,
   weil beide Gegenbögen gleichzeitig ausfallen können.
 

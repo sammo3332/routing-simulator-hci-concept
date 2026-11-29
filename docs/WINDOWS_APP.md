@@ -2,101 +2,108 @@
 
 Der Failover Routing Visualizer lässt sich als einzelne Programmdatei
 `FailoverRoutingVisualizer.exe` starten. Sie enthält die bestehende Oberfläche
-und das bestehende Python-Backend. Es müssen keine zwei Terminals geöffnet
+und das bestehende Python-Backend; es müssen keine zwei Terminals geöffnet
 werden. Das Programm gehört zur Weiterentwicklung nach der Bachelorarbeit und
-ist nicht in `main` enthalten.
+ist nicht in `main` enthalten. Es ist auch nicht Teil der Browser-Demo
+([DEPLOYMENT.md](DEPLOYMENT.md)); die Demo läuft ohne dieses Programm.
 
 ## Testpaket
 
-Bereit steht ein Testpaket, kein Release:
+Bereit steht ein Testpaket, kein Release. Es stammt aus dem Workflow-Lauf
+[Windows-App Nr. 8](https://github.com/sammo3332/routing-simulator-hci-concept/actions/runs/45839046074)
+am Code-Stand `7cf4166` des Zweigs `claude/paket-5-bildexport` (mit Szenarien
+und Bildexport). Es enthält deshalb die Änderungen des Demo-Zweigs nicht, auch
+nicht die Korrektur der Schreibweise „Arboreszenz“: In Legende und Bildkopf
+steht dort noch die frühere, fehlerhafte Schreibweise dieses Wortes.
 
-| | |
-|---|---|
-| Herkunft | Workflow-Lauf [Windows-App Nr. 8](https://github.com/sammo3332/routing-simulator-hci-concept/actions/runs/45839046074), Code-Stand `7cf4166` des Zweigs `claude/paket-5-bildexport` (mit Szenarien und Bildexport) |
-| Download | Artefakt [`FailoverRoutingVisualizer-windows`](https://github.com/sammo3332/routing-simulator-hci-concept/actions/runs/45839046074/artifacts/15126998436), ZIP mit rund 20 MB; auf der Seite des Laufs unter „Artifacts“ |
-| Bedingungen | Anmeldung bei GitHub nötig; GitHub löscht das Artefakt am 24. Februar 2027 |
-| Inhalt | Programmdatei, ihre SHA-256-Prüfsumme, Ergebnis des Selbsttests und Liste der installierten Paketversionen |
-| SHA-256 der Programmdatei | `3DF15124A54865705C50DFDE1FC9342F39BA7A70B78C0E367BE64E79F456BBD1` |
+Das Testpaket ist das Artefakt
+[`FailoverRoutingVisualizer-windows`](https://github.com/sammo3332/routing-simulator-hci-concept/actions/runs/45839046074/artifacts/15126998436)
+(ZIP, rund 20 MB) auf der Seite des Laufs unter „Artifacts“. Dafür ist eine
+Anmeldung bei GitHub nötig, und GitHub löscht das Artefakt am 24. Februar 2027.
+Es enthält die Programmdatei, ihre SHA-256-Prüfsumme, das Ergebnis des
+Selbsttests und die Liste der installierten Paketversionen. SHA-256 der
+Programmdatei:
 
-Die Datei ist nicht signiert, und es gibt kein Installationsprogramm. ZIP
-entpacken und die Programmdatei wie unten beschrieben starten.
+```text
+3DF15124A54865705C50DFDE1FC9342F39BA7A70B78C0E367BE64E79F456BBD1
+```
 
 ## Starten und Beenden
 
-1. `FailoverRoutingVisualizer.exe` per Doppelklick starten.
+1. ZIP entpacken und `FailoverRoutingVisualizer.exe` per Doppelklick starten.
 2. Nach einigen Sekunden öffnet sich das Fenster „Failover Routing
-   Visualizer“ mit der bekannten Oberfläche.
+   Visualizer“ mit der bekannten Oberfläche. Der Start dauert, weil sich das
+   Programm zunächst in einen temporären Ordner entpackt.
 3. Das Fenster schließen. Damit endet auch der lokale Server.
 
-Beim ersten Start einer nicht signierten Datei zeigt Windows SmartScreen
-unter Umständen „Der Computer wurde durch Windows geschützt“. Über „Weitere
-Informationen“ → „Trotzdem ausführen“ startet das Programm. Die Datei ist
-nicht signiert.
-
-Der Start dauert einige Sekunden, weil sich das Programm zunächst in einen
-temporären Ordner entpackt.
+Die Datei ist nicht signiert, und es gibt kein Installationsprogramm. Beim
+ersten Start zeigt Windows SmartScreen unter Umständen „Der Computer wurde durch
+Windows geschützt“. Über „Weitere Informationen“ → „Trotzdem ausführen“ startet
+das Programm.
 
 ## Voraussetzungen zur Laufzeit
 
-| Voraussetzung | Hinweis |
-|---|---|
-| Windows 10 oder 11, 64 Bit | automatisiert geprüft nur auf dem Windows-Runner von GitHub (Windows Server 2025), siehe [Paket 4](weiterentwicklung/PAKET_4_WINDOWS_APP.md); dazu ein Test von Hand auf einem eigenen Windows-Rechner, dessen Version nicht festgehalten ist |
-| Microsoft Edge WebView2 Runtime | unter Windows 11 vorinstalliert; unter Windows 10 in der Regel über Edge vorhanden |
-| .NET Framework 4.6.2 oder neuer | Bestandteil von Windows 10 und 11 |
+- Windows 10 oder 11, 64 Bit. Geprüft ist das Programm auf dem Windows-Runner
+  von GitHub (Windows Server 2025) und von Hand auf einem eigenen Windows-Rechner
+  (siehe „Stand der Prüfung“).
+- Microsoft Edge WebView2 Runtime: unter Windows 11 vorinstalliert, unter
+  Windows 10 in der Regel über Edge vorhanden.
+- .NET Framework 4.6.2 oder neuer, Bestandteil von Windows 10 und 11.
 
-Python und Node.js werden zum Ausführen **nicht** benötigt.
-
-Fehlt die WebView2-Laufzeit, öffnet das Programm die Oberfläche im
-Standardbrowser und zeigt ein kleines Fenster mit der Schaltfläche „Beenden“.
-Dasselbe Verhalten lässt sich mit `--browser` erzwingen.
-
-Alle Dateien der Oberfläche liegen in der Programmdatei; die Startseite
-verweist auf keine externe Adresse. Automatisiert geprüft ist: Auf dem
-Windows-Runner liefen Dateiimport, Routing, Szenario speichern und laden sowie
-der Bildexport, während der ausgehende Internetverkehr des Programms und der
-WebView2-Laufzeit per Firewall gesperrt war. Von Hand funktionierten auf einem
-eigenen Windows-Rechner ohne Internet das Laden und die Neuberechnung sowie das
-Speichern und Öffnen von SVG und PNG; wie die Verbindung getrennt war, ist
-nicht festgehalten. Ein Rechner ganz ohne Netzwerkverbindung wurde nicht
-automatisiert geprüft. Einzelheiten stehen in
-[Paket 4](weiterentwicklung/PAKET_4_WINDOWS_APP.md) und
-[Paket 5](weiterentwicklung/PAKET_5_BILDEXPORT.md).
+Python und Node.js werden zum Ausführen nicht benötigt. Fehlt die
+WebView2-Laufzeit, öffnet das Programm die Oberfläche im Standardbrowser und
+zeigt ein kleines Fenster mit der Schaltfläche „Beenden“. Dasselbe Verhalten
+lässt sich mit `--browser` erzwingen. Alle Dateien der Oberfläche liegen in der
+Programmdatei; die Startseite verweist auf keine externe Adresse.
 
 ## Lokaler Server
 
 - Das Programm startet die vorhandene FastAPI-Anwendung als Thread in sich
-  selbst; es startet keinen eigenen Hintergrundprozess. Im Task-Manager
-  erscheinen zwei Einträge mit dem Programmnamen, weil sich die gepackte
-  Datei beim Entpacken einmal selbst startet. Beide enden mit dem Schließen
-  des Fensters.
+  selbst, nicht als eigenen Hintergrundprozess. Im Task-Manager erscheinen zwei
+  Einträge mit dem Programmnamen, weil sich die gepackte Datei beim Entpacken
+  einmal selbst startet. Beide enden mit dem Schließen des Fensters.
 - Der Server lauscht ausschließlich auf `127.0.0.1` und ist von anderen
   Rechnern aus nicht erreichbar.
 - Der Port wird bei jedem Start frei gewählt. Mehrere Instanzen stören sich
   nicht; jede hat ihre eigenen Sitzungen.
 - Sitzungen liegen wie bisher nur im Arbeitsspeicher. Nach dem Schließen ist
-  der Zustand weg. Zum Aufbewahren dient „Szenario speichern“ (Paket 3).
+  der Zustand weg; zum Aufbewahren dient „Szenario speichern“.
 - Protokoll: `%LOCALAPPDATA%\FailoverRoutingVisualizer\app.log` (wird
   fortgeschrieben, ab 1 MB einmal rotiert).
 - Ein in Windows eingestellter Proxy stört den Start nicht.
 
-Andere Programme auf demselben Rechner und Webseiten im Browser desselben
-Rechners können die lokale Adresse aufrufen, solange das Programm läuft. Eine
-Anmeldung gibt es nicht.
+Andere Programme und Webseiten im Browser desselben Rechners können die lokale
+Adresse aufrufen, solange das Programm läuft. Eine Anmeldung gibt es nicht
+(Befund B12, [Prüfbericht](weiterentwicklung/PRUEFBERICHT.md), Abschnitt 5.3).
 
-Die Schaltflächen „SVG“ und „PNG“ in der Werkzeugleiste über dem Graphen (Paket 5)
-laden ein Bild der gesamten Topologie herunter; im Programmfenster öffnet sich
-dafür wie beim Szenario der Windows-Dialog „Speichern unter“. Der Fenstertest
-prüft den Export mit abgefangenen Downloads; das Öffnen und Bestätigen des
-Dialogs für Bilder wurde nicht automatisiert geprüft. Von Hand ließen sich SVG
-und PNG auf einem eigenen Windows-Rechner speichern und öffnen.
+## Speichern und Exportieren
 
-„Szenario speichern“ (Paket 3) öffnet im Programmfenster den Windows-Dialog
-„Speichern unter“. Vorgeschlagen werden der Ordner „Downloads“ und der
-Dateiname des Szenarios. Das Öffnen des Dialogs wurde auf dem Windows-Runner
-beobachtet. Dass die Datei nach dem Bestätigen mit der Endung `.json` am
-gewählten Ort liegt, wurde nicht automatisiert geprüft. Von Hand
-funktionierten auf einem eigenen Windows-Rechner das Speichern und das
-Wiederherstellen nach einem Neustart; ein Protokoll dazu gibt es nicht.
+„Szenario speichern“ ([Paket 3](weiterentwicklung/PAKET_3_SZENARIEN.md)) und die
+Schaltflächen „SVG“ und „PNG“ über dem Graphen
+([Paket 5](weiterentwicklung/PAKET_5_BILDEXPORT.md)) öffnen im Programmfenster
+den Windows-Dialog „Speichern unter“. Beim Szenario werden der Ordner
+„Downloads“ und der Dateiname des Szenarios vorgeschlagen.
+
+## Stand der Prüfung
+
+Auf dem Windows-Runner liefen Dateiimport, Routing, Szenario speichern und laden
+sowie der Bildexport, während der ausgehende Internetverkehr des Programms und
+der WebView2-Laufzeit per Firewall gesperrt war. Der Fenstertest prüft den
+Export mit abgefangenen Downloads. Beim Szenario wurde das Öffnen des Dialogs
+„Speichern unter“ beobachtet; dass die Datei nach dem Bestätigen mit der Endung
+`.json` am gewählten Ort liegt, ist nicht automatisiert geprüft. Bei Bildern
+ist weder das Öffnen noch das Bestätigen des Dialogs automatisiert geprüft.
+Ebenfalls nicht automatisiert geprüft ist ein Rechner ganz ohne
+Netzwerkverbindung.
+
+Von Hand funktionierten auf einem eigenen Windows-Rechner das Speichern eines
+Szenarios und sein Wiederherstellen nach einem Neustart. Ohne Internet
+funktionierten dort das Laden und die Neuberechnung sowie das Speichern und
+Öffnen von SVG und PNG. Windows-Version, Programmdatei und die Art der Trennung
+vom Netz sind nicht festgehalten, ein Protokoll gibt es nicht. Einzelheiten
+stehen in [Paket 4](weiterentwicklung/PAKET_4_WINDOWS_APP.md),
+[Paket 5](weiterentwicklung/PAKET_5_BILDEXPORT.md) und im
+[Prüfbericht](weiterentwicklung/PRUEFBERICHT.md), Abschnitt 4.3.
 
 ## Aufrufoptionen
 
@@ -138,12 +145,10 @@ powershell -ExecutionPolicy Bypass -File desktop\test_windows_offline.ps1
 ```
 
 Derselbe Ablauf läuft im Workflow `.github/workflows/windows-app.yml` auf
-`windows-latest`. Er stellt die Programmdatei als Artefakt
-`FailoverRoutingVisualizer-windows` bereit (auf GitHub unter „Actions“ →
-Lauf auswählen → „Artifacts“; Anmeldung nötig, Aufbewahrung 90 Tage). Das
-Artefakt enthält außerdem die SHA-256-Prüfsumme, das Ergebnis des Selbsttests
-und die Liste der installierten Paketversionen. Maßgeblich ist die
-Programmdatei eines vollständig erfolgreichen Laufs.
+`windows-latest` und stellt die Programmdatei als Artefakt
+`FailoverRoutingVisualizer-windows` bereit (Aufbewahrung 90 Tage, Inhalt und
+Download wie beim Testpaket). Maßgeblich ist die Programmdatei eines
+vollständig erfolgreichen Laufs.
 
 ### Hinweise zur Reproduzierbarkeit
 
