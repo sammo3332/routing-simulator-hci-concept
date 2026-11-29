@@ -82,3 +82,78 @@ auf der öffentlichen Basis-URL bestanden sind:
   verwendeten Commit dokumentieren.
 - Für Tests und Benutzerstudie ausschließlich die oben genannte Render-URL
   verwenden.
+
+## Öffentliche Demo der Weiterentwicklung (nach der Abgabe)
+
+Stand der Beschreibung: 29. November 2026
+
+Neben dem Dienst der Benutzerstudie gibt es einen zweiten, getrennten Dienst.
+Er zeigt die fünf Weiterentwicklungen nach der Abgabe, damit man sie ohne
+Anmeldung und Installation im Browser ausprobieren kann. Er gehört nicht zur
+Benutzerstudie und ersetzt den Studiendienst nicht; die letzte Betriebsgrenze
+oben („ausschließlich die oben genannte Render-URL“) gilt weiterhin für Tests
+und Studien im Sinne der Arbeit.
+
+| | Studiendienst | Demo der Weiterentwicklung |
+|---|---|---|
+| Render-Dienst | `routing-simulator-hci-concept` | `routing-simulator-weiterentwicklung` |
+| Git-Zweig | `main` | `demo/weiterentwicklung` |
+| Deployment | nach jedem Commit | nur über „Manual Deploy“ |
+| Oberfläche | unverändert | dauerhafter Hinweis „Weiterentwicklung nach der Abgabe“ |
+| Zusätzliche Grenzen | keine | siehe unten |
+
+### Schutzmaßnahmen
+
+Die Grenzen stehen als Umgebungsvariablen im `Dockerfile` dieses Zweigs.
+Ohne die Variablen verhält sich das Backend wie bisher (10 MiB je Datei, keine
+Grenze für Knoten, Kanten und Sitzungen); das gilt auch für das Windows-Programm.
+
+| Variable | Wert in der Demo | Wirkung |
+|---|---|---|
+| `FRV_MAX_UPLOAD_BYTES` | 1 048 576 | Größe jeder hochgeladenen Datei (Topologie und Szenario). Die Grenze wird beim Lesen durchgesetzt, nicht erst danach. |
+| `FRV_MAX_NODES`, `FRV_MAX_EDGES` | 300 und 1000 | Größe der Topologie. Bei Szenarien wird sie vor der Neuberechnung geprüft. Die Meldung nennt Anzahl und Grenze. |
+| `FRV_MAX_SESSIONS` | 100 | Zahl der im Arbeitsspeicher gehaltenen Sitzungen. Die am längsten unbenutzte wird verworfen; ihr Besitzer erhält dann „session not found“. |
+| `FRV_NOINDEX` | 1 | `robots.txt` und Header `X-Robots-Tag: noindex, nofollow`. |
+
+Zusätzlich gilt in diesem Zweig ohne Konfiguration: Nicht endliche Zahlen im
+Rumpf einer Anfrage (`NaN`, `Infinity`) werden mit 422 abgewiesen statt mit
+einem Serverfehler (Befund A6). Tests: `tests/test_demo_limits.py`.
+
+Die Zahlen sind gewählt, nicht auf Render gemessen. Zur Einordnung: Lokal
+rechnete der Kern für 300 Knoten und 900 Kanten 0,14 s (kürzester Pfad) und
+0,35 s (Bonsai-Zerlegung); die kostenlose Render-Instanz ist deutlich
+langsamer.
+
+### Was die Demo nicht schützt
+
+- Die automatische Ausfallsuche hat weiter keine Zeitgrenze. Bei einer großen,
+  gut vermaschten Topologie und der Suchgrenze 3 kann sie sehr lange rechnen
+  (Befund A2b). Die Größengrenzen mildern das nur. Hilft nur ein Neustart über
+  **Manual Deploy › Restart service**.
+- Es gibt keine Anmeldung und keine Begrenzung der Anfragen je Absender. Die
+  Adresse ist nicht indexiert, aber für alle erreichbar, die sie kennen.
+- Der kostenlose Plan hält den Dienst nach Inaktivität an. Beim nächsten Aufruf
+  dauert der Start spürbar länger, und alle Sitzungen sind verloren. Ein
+  gespeichertes Szenario lässt sich danach wieder laden.
+- Weitere offene Befunde bleiben offen (zum Beispiel A7b, B12, Einzelheiten im
+  [Prüfbericht](weiterentwicklung/PRUEFBERICHT.md)).
+
+### Einrichtung in Render (einmalig, ohne Blueprint)
+
+Der bestehende Dienst wird dabei nicht verändert.
+
+1. Im Render-Dashboard **New › Web Service** wählen, **Git Provider** und das
+   Repository `sammo3332/routing-simulator-hci-concept`.
+2. Eintragen: **Name** `routing-simulator-weiterentwicklung`, **Region**
+   Frankfurt (EU Central), **Branch** `demo/weiterentwicklung`, **Language**
+   Docker (Dockerfile-Pfad `./Dockerfile`), Plan **Free**.
+3. Unter **Advanced** den **Health Check Path** `/api/health` eintragen. Es
+   werden keine Umgebungsvariablen eingetragen; sie stehen im Dockerfile.
+4. **Deploy web service** wählen und den ersten Build abwarten (Reiter
+   **Deploys**).
+5. Unter **Settings › Auto-Deploy** die Option **Off** wählen. Spätere
+   Aktualisierungen laufen über **Manual Deploy › Deploy latest commit**.
+
+Falls der Name `routing-simulator-weiterentwicklung` schon vergeben ist, hängt
+Render der Adresse eine Zeichenfolge an; maßgeblich ist die in Render
+angezeigte Adresse.
