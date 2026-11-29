@@ -21,6 +21,7 @@ from .models import (
 )
 from .routing import compute_routing_result
 from .validation import (
+    ScenarioTooLargeError,
     ScenarioValidationError,
     check_format_version,
     validate_scenario,
@@ -302,7 +303,12 @@ def _reject_non_finite(data: Any) -> None:
             stack.extend(item)
 
 
-def import_scenario_json(payload: str) -> ScenarioImport:
+def import_scenario_json(
+    payload: str,
+    *,
+    max_nodes: int | None = None,
+    max_edges: int | None = None,
+) -> ScenarioImport:
     try:
         data = json.loads(payload, parse_constant=_reject_constant)
     except json.JSONDecodeError as error:
@@ -319,6 +325,17 @@ def import_scenario_json(payload: str) -> ScenarioImport:
     # messages do not tell the two cases apart.
     check_format_version(data)
     scenario = scenario_from_dict(data)
+    # Checked before the routing is recomputed, which is the expensive part.
+    nodes = len(scenario.topology.nodes)
+    edges = len(scenario.topology.edges)
+    if (max_nodes is not None and nodes > max_nodes) or (
+        max_edges is not None and edges > max_edges
+    ):
+        raise ScenarioTooLargeError(
+            (f"topology has {nodes} nodes and {edges} edges",),
+            nodes=nodes,
+            edges=edges,
+        )
     # Results are always recomputed; a stored snapshot is only compared.
     try:
         result = compute_routing_result(

@@ -13,6 +13,14 @@ class ScenarioValidationError(ValueError):
         return "Invalid scenario: " + "; ".join(self.errors)
 
 
+@dataclass(frozen=True, slots=True)
+class ScenarioTooLargeError(ScenarioValidationError):
+    """The scenario topology exceeds the size limit of this instance."""
+
+    nodes: int = 0
+    edges: int = 0
+
+
 SUPPORTED_FORMAT_VERSIONS: tuple[str, ...] = ("1.0",)
 
 

@@ -1,7 +1,10 @@
 from __future__ import annotations
 
 import json
+import os
 
+from collections import OrderedDict
+from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from pathlib import Path
@@ -9,7 +12,8 @@ from threading import RLock
 from uuid import uuid4
 
 from fastapi import FastAPI, HTTPException, Query, Request
-from fastapi.responses import JSONResponse
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 from pydantic import BaseModel, ConfigDict, Field
@@ -45,12 +49,99 @@ from .failover_core.topology_import import (
 )
 from .failover_core.validation import (
     ScenarioFormatVersionError,
+    ScenarioTooLargeError,
     ScenarioValidationError,
 )
 
 
 # Anzeigekoordinaten liegen in der Zeichenfläche 800 x 410 und ihrer Umgebung.
 DISPLAY_POSITION_LIMIT = 100_000
+
+
+def _environment_limit(environ: Mapping[str, str], name: str) -> int | None:
+    """A positive integer from the environment, or None if it is not set."""
+    raw = environ.get(name, "").strip()
+    if not raw:
+        return None
+    try:
+        value = int(raw)
+    except ValueError:
+        value = 0
+    if value < 1:
+        raise ValueError(f"{name} must be a positive integer, got {raw!r}")
+    return value
+
+
+@dataclass(frozen=True, slots=True)
+class ImportLimits:
+    """Size limits for uploaded files.
+
+    Without configuration the behaviour is unchanged: 10 MiB per file and no
+    limit on nodes and edges. A public demo sets stricter values through the
+    environment (``FRV_MAX_UPLOAD_BYTES``, ``FRV_MAX_NODES``,
+    ``FRV_MAX_EDGES``).
+    """
+
+    max_file_bytes: int = DEFAULT_MAX_FILE_SIZE_BYTES
+    max_nodes: int | None = None
+    max_edges: int | None = None
+
+    @classmethod
+    def from_environment(
+        cls, environ: Mapping[str, str] | None = None
+    ) -> "ImportLimits":
+        environ = os.environ if environ is None else environ
+        return cls(
+            max_file_bytes=(
+                _environment_limit(environ, "FRV_MAX_UPLOAD_BYTES")
+                or DEFAULT_MAX_FILE_SIZE_BYTES
+            ),
+            max_nodes=_environment_limit(environ, "FRV_MAX_NODES"),
+            max_edges=_environment_limit(environ, "FRV_MAX_EDGES"),
+        )
+
+
+def _format_bytes(count: int) -> str:
+    if count >= 1024 * 1024 and count % (1024 * 1024) == 0:
+        return f"{count // (1024 * 1024)} MiB"
+    if count >= 1024:
+        return f"{count / 1024:.0f} KiB"
+    return f"{count} Byte"
+
+
+def _too_large_file_detail(subject: str, limit: int) -> str:
+    return f"{subject} ist größer als {_format_bytes(limit)}."
+
+
+def _too_large_topology_detail(nodes: int, edges: int, limits: ImportLimits) -> str:
+    parts = []
+    if limits.max_nodes is not None:
+        parts.append(f"{limits.max_nodes} Knoten")
+    if limits.max_edges is not None:
+        parts.append(f"{limits.max_edges} Kanten")
+    return (
+        f"Die Topologie hat {nodes} Knoten und {edges} Kanten. Diese Instanz "
+        f"verarbeitet höchstens {' und '.join(parts)}."
+    )
+
+
+class PayloadTooLarge(Exception):
+    """The request body is larger than the configured limit."""
+
+
+async def _read_limited_body(request: Request, limit: int) -> bytes:
+    """Read the body, but stop as soon as it exceeds ``limit`` bytes."""
+    declared = request.headers.get("content-length", "")
+    if declared.isdigit() and int(declared) > limit:
+        raise PayloadTooLarge
+    chunks: list[bytes] = []
+    size = 0
+    async for chunk in request.stream():
+        size += len(chunk)
+        if size > limit:
+            raise PayloadTooLarge
+        chunks.append(chunk)
+    return b"".join(chunks)
 
 
 @dataclass(frozen=True, slots=True)
@@ -63,9 +154,31 @@ class SimulationSession:
 
 
 class SessionStore:
-    def __init__(self) -> None:
-        self._sessions: dict[str, SimulationSession] = {}
+    """Sessions live in memory only.
+
+    With ``max_sessions`` set, the least recently used session is dropped when
+    the limit is exceeded, so a long-running public instance cannot grow
+    without bound. Without it the store is unbounded, as before.
+    """
+
+    def __init__(self, max_sessions: int | None = None) -> None:
+        if max_sessions is not None and max_sessions < 1:
+            raise ValueError("max_sessions must be at least 1")
+        self._sessions: OrderedDict[str, SimulationSession] = OrderedDict()
+        self._max_sessions = max_sessions
         self._lock = RLock()
+
+    def __len__(self) -> int:
+        with self._lock:
+            return len(self._sessions)
+
+    def _store(self, session: SimulationSession) -> None:
+        """Insert or refresh a session; the caller holds the lock."""
+        self._sessions[session.session_id] = session
+        self._sessions.move_to_end(session.session_id)
+        if self._max_sessions is not None:
+            while len(self._sessions) > self._max_sessions:
+                self._sessions.popitem(last=False)
 
     def create(self, topology: Topology) -> SimulationSession:
         target = sorted(node.id for node in topology.nodes)[0]
@@ -76,18 +189,20 @@ class SessionStore:
             failures=FailureState(),
         )
         with self._lock:
-            self._sessions[session.session_id] = session
+            self._store(session)
         return session
 
     def add(self, session: SimulationSession) -> SimulationSession:
         """Store an already validated state, for example a loaded scenario."""
         with self._lock:
-            self._sessions[session.session_id] = session
+            self._store(session)
         return session
 
     def get(self, session_id: str) -> SimulationSession:
         with self._lock:
             session = self._sessions.get(session_id)
+            if session is not None:
+                self._sessions.move_to_end(session_id)
         if session is None:
             raise KeyError(session_id)
         return session
@@ -151,7 +266,7 @@ class SessionStore:
                 raise ValueError(
                     f"unknown failed edge IDs: {', '.join(unknown)}"
                 )
-            self._sessions[session_id] = updated
+            self._store(updated)
         return updated
 
 
@@ -227,11 +342,12 @@ def _looks_like_scenario(payload: bytes) -> bool:
     return isinstance(data, dict) and "format_version" in data and "topology" in data
 
 
-def _load_scenario(payload: bytes):
-    if len(payload) > DEFAULT_MAX_FILE_SIZE_BYTES:
+def _load_scenario(payload: bytes, limits: ImportLimits | None = None):
+    limits = limits or ImportLimits()
+    if len(payload) > limits.max_file_bytes:
         raise ScenarioImportError(
             "file_too_large",
-            "Die Szenariodatei ist größer als 10 MiB.",
+            _too_large_file_detail("Die Szenariodatei", limits.max_file_bytes),
             status_code=413,
         )
     try:
@@ -243,7 +359,15 @@ def _load_scenario(payload: bytes):
             "gelesen werden." + _TOPOLOGY_HINT,
         ) from error
     try:
-        return import_scenario_json(text)
+        return import_scenario_json(
+            text, max_nodes=limits.max_nodes, max_edges=limits.max_edges
+        )
+    except ScenarioTooLargeError as error:
+        raise ScenarioImportError(
+            "topology_too_large",
+            _too_large_topology_detail(error.nodes, error.edges, limits),
+            errors=error.errors,
+        ) from error
     except ScenarioFormatVersionError as error:
         if error.found is None:
             raise ScenarioImportError(
@@ -519,17 +643,109 @@ def _evaluate(session: SimulationSession) -> RoutingResult:
         raise HTTPException(status_code=422, detail=str(error)) from error
 
 
+def _import_topology_payload(
+    payload: bytes, filename: str, limits: ImportLimits
+) -> Topology:
+    suffix = Path(filename).suffix.lower()
+    if suffix == ".json":
+        try:
+            topology = import_topohub_json_bytes(payload, source_name=filename)
+        except TopologyImportError:
+            if _looks_like_scenario(payload):
+                raise HTTPException(status_code=422, detail=_SCENARIO_HINT) from None
+            raise
+    elif suffix == ".xml":
+        topology = import_sndlib_xml_bytes(payload, source_name=filename)
+    elif suffix == ".graphml":
+        topology = import_graphml_bytes(payload, source_name=filename)
+    else:
+        raise HTTPException(
+            status_code=415,
+            detail=(
+                "supported formats are TopoHub JSON (.json), SNDlib XML "
+                "(.xml), and GraphML (.graphml)"
+            ),
+        )
+    nodes = len(topology.nodes)
+    edges = len(topology.edges)
+    if (limits.max_nodes is not None and nodes > limits.max_nodes) or (
+        limits.max_edges is not None and edges > limits.max_edges
+    ):
+        raise HTTPException(
+            status_code=422,
+            detail=_too_large_topology_detail(nodes, edges, limits),
+        )
+    return topology
+
+
 def create_app(
     store: SessionStore | None = None,
     *,
     frontend_directory: Path | None = None,
+    limits: ImportLimits | None = None,
 ) -> FastAPI:
-    sessions = store or SessionStore()
+    # Without arguments, a public instance is configured through the
+    # environment; otherwise nothing is limited beyond the file size.
+    sessions = (
+        store
+        if store is not None
+        else SessionStore(_environment_limit(os.environ, "FRV_MAX_SESSIONS"))
+    )
+    limits = limits if limits is not None else ImportLimits.from_environment()
+    hide_from_search_engines = bool(os.environ.get("FRV_NOINDEX", "").strip())
     app = FastAPI(
         title="Failover Routing Visualization API",
         version="0.1.0",
     )
     app.state.sessions = sessions
+    app.state.import_limits = limits
+
+    @app.exception_handler(RequestValidationError)
+    async def request_validation_error_handler(
+        _request: Request, error: RequestValidationError
+    ) -> JSONResponse:
+        # FastAPI's default answer repeats the rejected input. NaN and
+        # Infinity cannot be written as JSON, so that answer failed with a
+        # server error instead of a clear rejection.
+        return JSONResponse(
+            status_code=422,
+            content={
+                "detail": [
+                    {
+                        "loc": list(item["loc"]),
+                        "msg": item["msg"],
+                        "type": item["type"],
+                    }
+                    for item in error.errors()
+                ]
+            },
+        )
+
+    @app.exception_handler(PayloadTooLarge)
+    async def payload_too_large_handler(
+        _request: Request, _error: PayloadTooLarge
+    ) -> JSONResponse:
+        return JSONResponse(
+            status_code=413,
+            content={
+                "detail": _too_large_file_detail(
+                    "Die Datei", limits.max_file_bytes
+                ),
+                "code": "file_too_large",
+            },
+        )
+
+    if hide_from_search_engines:
+
+        @app.middleware("http")
+        async def no_index(request: Request, call_next):
+            response = await call_next(request)
+            response.headers["X-Robots-Tag"] = "noindex, nofollow"
+            return response
+
+        @app.get("/robots.txt", include_in_schema=False)
+        def robots() -> PlainTextResponse:
+            return PlainTextResponse("User-agent: *\nDisallow: /\n")
 
     @app.exception_handler(TopologyImportError)
     async def topology_import_error_handler(
@@ -559,47 +775,34 @@ def create_app(
         request: Request,
         filename: str = Query(min_length=1, max_length=255),
     ) -> dict:
-        payload = await request.body()
-        if len(payload) > DEFAULT_MAX_FILE_SIZE_BYTES:
-            raise HTTPException(status_code=413, detail="topology file is too large")
-        suffix = Path(filename).suffix.lower()
-        if suffix == ".json":
-            try:
-                topology = import_topohub_json_bytes(payload, source_name=filename)
-            except TopologyImportError:
-                if _looks_like_scenario(payload):
-                    raise HTTPException(status_code=422, detail=_SCENARIO_HINT) from None
-                raise
-        elif suffix == ".xml":
-            topology = import_sndlib_xml_bytes(payload, source_name=filename)
-        elif suffix == ".graphml":
-            topology = import_graphml_bytes(payload, source_name=filename)
-        else:
-            raise HTTPException(
-                status_code=415,
-                detail=(
-                    "supported formats are TopoHub JSON (.json), SNDlib XML "
-                    "(.xml), and GraphML (.graphml)"
-                ),
-            )
-        session = sessions.create(topology)
-        return _session_response(session, _evaluate(session))
+        payload = await _read_limited_body(request, limits.max_file_bytes)
+
+        def create_session() -> dict:
+            topology = _import_topology_payload(payload, filename, limits)
+            session = sessions.create(topology)
+            return _session_response(session, _evaluate(session))
+
+        # Parsing and the first routing calculation can take long for large
+        # topologies; they must not block other requests.
+        return await run_in_threadpool(create_session)
 
     @app.post("/api/sessions/import-scenario")
     async def import_scenario(request: Request) -> dict:
         # Nothing is stored unless the whole file is valid and the routing
         # result has been recomputed by the domain core.
-        declared = request.headers.get("content-length", "")
-        if declared.isdigit() and int(declared) > DEFAULT_MAX_FILE_SIZE_BYTES:
+        try:
+            payload = await _read_limited_body(request, limits.max_file_bytes)
+        except PayloadTooLarge:
             raise ScenarioImportError(
                 "file_too_large",
-                "Die Szenariodatei ist größer als 10 MiB.",
+                _too_large_file_detail(
+                    "Die Szenariodatei", limits.max_file_bytes
+                ),
                 status_code=413,
-            )
-        payload = await request.body()
+            ) from None
         # Validation and recomputation can take long for large topologies;
         # they must not block other requests such as the health check.
-        imported = await run_in_threadpool(_load_scenario, payload)
+        imported = await run_in_threadpool(_load_scenario, payload, limits)
         scenario = imported.scenario
         session = SimulationSession(
             session_id=str(uuid4()),
