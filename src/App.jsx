@@ -1,5 +1,6 @@
 import { useState } from "react";
 import AlgorithmSelector from "./components/AlgorithmSelector";
+import DemoNotice from "./components/DemoNotice";
 import DetailsPanelHandle from "./components/DetailsPanelHandle";
 import FileUploader from "./components/FileUploader";
 import ScenarioControls from "./components/ScenarioControls";
@@ -243,6 +244,7 @@ export default function App() {
 
   return (
     <div style={{ height: "100vh", display: "flex", flexDirection: "column", background: "#0d0f14", color: "#e2e8f4", fontFamily: "system-ui,-apple-system,sans-serif", fontSize: 13, overflow: "hidden" }}>
+      <DemoNotice />
       <style>{`
         * { box-sizing: border-box }
         ::-webkit-scrollbar { width: 5px; height: 5px }
