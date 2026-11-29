@@ -62,7 +62,7 @@ Chromium 158 (headless, 1440 × 900) nachgeholt. Alle zehn Punkte der folgenden
 Liste sind dort bestanden. Drei dabei gefundene Fehler wurden behoben:
 Knoten ließen sich aus der sichtbaren Fläche ziehen, der Tooltip weit
 verschobener Knoten erschien an falscher Stelle, und die Pfeilspitzen der
-Aboreszenz waren verdeckt. Einzelergebnisse und Grenzen stehen in
+Arboreszenz waren verdeckt. Einzelergebnisse und Grenzen stehen in
 [Paket 2](weiterentwicklung/PAKET_2_KNOTENVERSCHIEBEN.md). Geprüft wurde ein
 automatisierter Ablauf in einem Browser, keine Nutzung durch Personen.
 

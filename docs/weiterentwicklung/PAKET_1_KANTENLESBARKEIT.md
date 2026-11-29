@@ -20,7 +20,7 @@ Die Legende erklärte die graue Kante nicht.
 - Die Legende erhält einen Eintrag „Kante ohne Route“ im vorhandenen Stil.
 - Strichstärke, Linienart und alle übrigen Farben bleiben gleich. Grün bleibt
   die aktuelle Route, Violett die Route vor dem Ausfall beziehungsweise die
-  Aboreszenz, Rot gestrichelt die ausgefallene Kante.
+  Arboreszenz, Rot gestrichelt die ausgefallene Kante.
 
 Als Richtwert dient die Mindestanforderung 3:1 für grafische Objekte aus
 WCAG 2.1, Erfolgskriterium 1.4.11.
@@ -90,7 +90,7 @@ mit demselben Skript ausgeführt:
 | K-3 | Ausgefallene Kante bleibt rot gestrichelt und kontraststärker | bestanden | bestanden |
 | K-4 | Kante ohne Route ist durchgezogen, also von der Ausfalllinie unterscheidbar | bestanden | bestanden |
 | K-5 | Legende erklärt die graue Kante | nicht bestanden | bestanden |
-| K-6 | Aboreszenzpfeile bleiben im Bonsai-Modus vorhanden | bestanden | bestanden |
+| K-6 | Arboreszenzpfeile bleiben im Bonsai-Modus vorhanden | bestanden | bestanden |
 | K-7 | Dichte Topologie: alle 47 Kanten ohne Route erreichen 3:1 | nicht bestanden (1,14:1) | bestanden (3,61:1) |
 
 Dazu der automatische Test `tests/frontend/edgeContrast.test.js`: mindestens
@@ -111,5 +111,5 @@ Deckkraft berechnet. Die Screenshots wurden gesichtet.
 - Farbfehlsichtigkeit wurde nicht gesondert geprüft. Grau und Rot
   unterscheiden sich zusätzlich durch die Linienart (durchgezogen/gestrichelt
   mit Kreuz).
-- Die Pfeilspitzen der Aboreszenz liegen unter den Knotenkreisen. Das ist
+- Die Pfeilspitzen der Arboreszenz liegen unter den Knotenkreisen. Das ist
   unabhängig von diesem Paket und wird in Paket 2 behandelt.

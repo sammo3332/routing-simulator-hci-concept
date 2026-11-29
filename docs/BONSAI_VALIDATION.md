@@ -9,7 +9,7 @@ kann. Sie prüft unabhängig, ob
 
 1. die globale physische Kantenkonnektivität korrekt berechnet wird,
 2. die Greedy-Dekomposition vollständige, gerichtete und arc-disjunkte
-   Aboreszenzen erzeugt,
+   Arboreszenzen erzeugt,
 3. die Routing-Traces ausschließlich gültige und aktive Kanten verwenden und
 4. physische Trennung und ein Scheitern der Bonsai-Strategie korrekt
    unterschieden werden.
@@ -48,7 +48,7 @@ Für jeden der 771 Graphen wird `k` mit dem unabhängigen Orakel verglichen.
 Anschließend wird für jeden möglichen Zielknoten eine neue
 Greedy-Dekomposition erzeugt und validiert.
 
-## Validierte Eigenschaften jeder Aboreszenz
+## Validierte Eigenschaften jeder Arboreszenz
 
 Für jeden erzeugten Baum gelten folgende Invarianten:
 
@@ -61,8 +61,8 @@ Für jeden erzeugten Baum gelten folgende Invarianten:
 - Von jedem Nicht-Zielknoten wird das Ziel ohne Zyklus erreicht.
 - Die gespeicherte Baumtiefe entspricht der unabhängig ermittelten maximalen
   Pfadlänge.
-- Derselbe gerichtete Bogen wird nicht in zwei Aboreszenzen verwendet.
-- Die Anzahl der vollständigen Aboreszenzen entspricht `k`.
+- Derselbe gerichtete Bogen wird nicht in zwei Arboreszenzen verwendet.
+- Die Anzahl der vollständigen Arboreszenzen entspricht `k`.
 
 ## Vollständige Routingprüfung
 

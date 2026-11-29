@@ -401,7 +401,7 @@ Abschnitt 5.3 stammen aus dem Lesen des Codes.
 | A10b | `ARCHITECTURE.md` und `REQUIREMENTS.md` nennen die neuen Schnittstellen nicht. | kleiner | 3 | **ergänzt** auf `claude/docs-weiterentwicklung`: beide Dokumente haben einen gekennzeichneten Abschnitt „Ergänzungen nach der Bachelorarbeit“; die Teile zum Stand der Arbeit sind unverändert | Dokumentationsänderung, kein Testlauf |
 | A11 | Die Seite ist 16 Pixel höher als das Fenster; ein Ziehen, das auf der Werkzeugleiste beginnt, scrollt die Seite. | Hinweis | Ausgangsstand | **offen** | `tests/review/scroll_check.cjs` |
 | A12 | Doppelte JSON-Schlüssel, ein ungültiges Datum in `created_at` und parallele Kanten bei `multigraph: false` werden angenommen. | Hinweis | 3 | **offen** | `tests/review/api_fuzz.py` |
-| A13 | Bei Kanten unter 38 Einheiten Länge endet der Aboreszenzpfeil in der Kantenmitte; die Spitze bleibt verdeckt. | Hinweis | 2 | **offen**, in der Paketdokumentation als Grenze genannt | `tests/review/p2_arrows.cjs` |
+| A13 | Bei Kanten unter 38 Einheiten Länge endet der Arboreszenzpfeil in der Kantenmitte; die Spitze bleibt verdeckt. | Hinweis | 2 | **offen**, in der Paketdokumentation als Grenze genannt | `tests/review/p2_arrows.cjs` |
 
 ### 5.3 Befunde aus dem Lesen des Codes
 

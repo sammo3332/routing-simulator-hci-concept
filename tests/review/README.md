@@ -37,7 +37,7 @@ Die Browser-Skripte brauchen eine lokale Playwright-Installation mit Chromium.
 | `p3_race.cjs` | Tastaturbedienung, Verhalten während eines verzögerten Ladevorgangs, Wechsel zwischen Szenario und Topologie, Doppelklick auf „Szenario speichern“. | `node tests/review/p3_race.cjs` |
 | `p3_ui.cjs` | Lädt die 29 Dateien `files/ui_*.json` über die Oberfläche und meldet weiße Seiten, Darstellungsfehler und Zustandsänderungen. | `node tests/review/p3_ui.cjs` |
 | `p2_drag.cjs` | Knotenverschieben an allen Rändern, unter der Werkzeugleiste, stark hineingezoomt, mit anderen Maustasten und außerhalb des Fensters, bei drei Fenstergrößen. | `node tests/review/p2_drag.cjs` |
-| `p2_arrows.cjs` | Aboreszenzpfeile bei verschiedenen Zoomstufen und kurzen Kanten, Tooltip am Rand. | `node tests/review/p2_arrows.cjs` |
+| `p2_arrows.cjs` | Arboreszenzpfeile bei verschiedenen Zoomstufen und kurzen Kanten, Tooltip am Rand. | `node tests/review/p2_arrows.cjs` |
 | `p1_shots.cjs` | Bildschirmfotos der dichten Topologie mit Ausfällen in allen Anzeigearten; Zählung der gezeichneten Linienfarben. | `node tests/review/p1_shots.cjs` |
 | `scroll_check.cjs` | Zeigt, dass die Seite 16 Pixel höher ist als das Fenster. | `node tests/review/scroll_check.cjs` |
 

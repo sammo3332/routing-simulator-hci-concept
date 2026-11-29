@@ -97,7 +97,7 @@ werden.
 
 | | |
 |---|---|
-| Funktion | Prüfung und Stabilisierung des bereits in `main` enthaltenen Knotenverschiebens: Knoten bleiben in der sichtbaren Fläche, Tooltip erscheint am verschobenen Knoten, Pfeilspitzen der Aboreszenz sind sichtbar |
+| Funktion | Prüfung und Stabilisierung des bereits in `main` enthaltenen Knotenverschiebens: Knoten bleiben in der sichtbaren Fläche, Tooltip erscheint am verschobenen Knoten, Pfeilspitzen der Arboreszenz sind sichtbar |
 | Zweig | `claude/paket-2-knotenverschieben` |
 | Commits | `ee8f3ba` Stabilisierung · `a4f3f07` Pfeilspitzen (sichtbare Änderung, getrennt) · `bc116ac` Korrektur aus der unabhängigen Prüfung · `246a177` Dokumentation |
 | Abhängigkeiten | Basis; kein anderes Paket |
@@ -133,7 +133,7 @@ werden.
 
 | | |
 |---|---|
-| Funktion | Schaltflächen „SVG“ und „PNG“ in der Werkzeugleiste der Graphansicht: Bild der gesamten Topologie im aktuellen Zustand (verschobene Knoten, gewählte Routen- und Aboreszenzanzeige, Ausfälle) mit Kopfzeile und Legende, unabhängig von Zoom und Ausschnitt. Dazu die Meldung „Download der Szenariodatei gestartet“ statt „Szenario gespeichert“, denn die Seite kann nur den Download anstoßen. |
+| Funktion | Schaltflächen „SVG“ und „PNG“ in der Werkzeugleiste der Graphansicht: Bild der gesamten Topologie im aktuellen Zustand (verschobene Knoten, gewählte Routen- und Arboreszenzanzeige, Ausfälle) mit Kopfzeile und Legende, unabhängig von Zoom und Ausschnitt. Dazu die Meldung „Download der Szenariodatei gestartet“ statt „Szenario gespeichert“, denn die Seite kann nur den Download anstoßen. |
 | Zweig | `claude/paket-5-bildexport` |
 | Commits | `598946d` Meldungskorrektur · `6b67840` Bildexport · `fe3e356` Fenstertest · `7cf4166` lange Namen · danach Dokumentation |
 | Abhängigkeiten | baut auf dem Integrationsstand auf. Meldungskorrektur: Paket 3. Bildexport: funktional Paket 1 (Legende), im Text Pakete 2 und 3; nur auf dem Integrationsstand ohne Konflikt übertragbar. Beide Commits hängen nicht voneinander ab. |

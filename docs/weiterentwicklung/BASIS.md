@@ -26,7 +26,7 @@ verändert.
 
 - Import von TopoHub-JSON, SNDlib-XML und GraphML (FA-01)
 - Zielknoten, Routingverfahren und Routingmetrik wählen (FA-02, FA-04, FA-05)
-- kürzeste Pfade und Bonsai-Greedy mit Aboreszenzen (FA-06 bis FA-09)
+- kürzeste Pfade und Bonsai-Greedy mit Arboreszenzen (FA-06 bis FA-09)
 - Kanten ausfallen lassen und wiederherstellen (FA-03, FA-11)
 - kritische Ausfallsuche (FA-12)
 - Zoom, Verschieben der Ansicht, Einpassen, Knotenkürzel, Namensanzeige

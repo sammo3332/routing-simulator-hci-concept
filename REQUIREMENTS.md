@@ -35,8 +35,8 @@ Das System stellt zwei deterministische Referenzverfahren gegenüber:
 | FA-04 | Routingverfahren | Nutzende können zwischen `deterministic_shortest_path` und `bonsai_greedy` wechseln. |
 | FA-05 | Routingmetrik | Das Shortest-Path-Verfahren unterstützt `hop_count` und `edge_weight`. Die Bonsai-Simulation verwendet Hop-Anzahl. |
 | FA-06 | Kürzeste Pfade | Für jeden Knoten wird ein deterministischer Pfad zum Ziel berechnet. Gleiche Kosten werden durch eine stabile Sortierung von Knoten- und Kantenfolgen aufgelöst. |
-| FA-07 | Bonsai-Aboreszenzen | Für eine zusammenhängende ungerichtete Topologie werden die Kantenkonnektivität und entsprechend viele vollständige gerichtete Aboreszenzen zum Ziel berechnet. |
-| FA-08 | Bonsai-Failover | Trifft ein Paket im aktiven Baum auf eine ausgefallene Kante, wechselt die Simulation am aktuellen Knoten zyklisch zur nächsten Aboreszenz. |
+| FA-07 | Bonsai-Arboreszenzen | Für eine zusammenhängende ungerichtete Topologie werden die Kantenkonnektivität und entsprechend viele vollständige gerichtete Arboreszenzen zum Ziel berechnet. |
+| FA-08 | Bonsai-Failover | Trifft ein Paket im aktiven Baum auf eine ausgefallene Kante, wechselt die Simulation am aktuellen Knoten zyklisch zur nächsten Arboreszenz. |
 | FA-09 | Fehlerklassifikation | Zustellung, physische Unerreichbarkeit, Bonsai-Schleife und Bonsai-Sackgasse werden getrennt erkannt und ausgegeben. |
 | FA-10 | Ergebnisdarstellung | Baseline- und aktuelle Pfade, geänderte und betroffene Knoten, ausgefallene Kanten, Baumwechsel und Fehlerklassen werden im Frontend dargestellt. |
 | FA-11 | Netzwerkreparatur | Eine ausgewählte Kante oder alle ausgefallenen Kanten können wiederhergestellt werden. Anschließend wird der Routingzustand neu berechnet. |
@@ -49,7 +49,7 @@ Das System stellt zwei deterministische Referenzverfahren gegenüber:
 | ID | Implementiertes Qualitätsziel | Umsetzung |
 |---|---|---|
 | HCI-01 | Sichtbarkeit des Systemstatus | Kopfbereich, Kennzahlen, Graph, Routentabelle und Ereignisprotokoll zeigen den aktuellen Zustand konsistent an. |
-| HCI-02 | Visuelle Unterscheidbarkeit | Ziel, aktuelle Route, Baseline, ausgewählte Aboreszenz und ausgefallene Kanten besitzen unterscheidbare Farben, Linienarten und Beschriftungen. |
+| HCI-02 | Visuelle Unterscheidbarkeit | Ziel, aktuelle Route, Baseline, ausgewählte Arboreszenz und ausgefallene Kanten besitzen unterscheidbare Farben, Linienarten und Beschriftungen. |
 | HCI-03 | Kontrolle und Reversibilität | Ausfälle können gezielt ausgelöst und rückgängig gemacht werden. Ziel, Strategie, Metrik, Baum und hervorgehobene Route sind direkt wählbar. |
 | HCI-04 | Verständliche Fehlerdiagnose | Physische Trennung, Schleife und Sackgasse werden fachlich getrennt benannt und in den Ergebnisdaten ausgewiesen. |
 | HCI-05 | Navigation großer Graphen | Zoom, Pan, automatisches Einpassen, einklappbare Detailbereiche und Hervorhebung einer einzelnen Route unterstützen die Untersuchung größerer Topologien. |
@@ -73,13 +73,13 @@ physischen Topologie und führt folgende Schritte aus:
 1. Jede ungerichtete Kante wird in zwei gerichtete Bögen überführt.
 2. Die globale Kantenkonnektivität `k` wird mit einer
    Unit-Capacity-Max-Flow-Berechnung bestimmt.
-3. Der Greedy-Builder erzeugt nacheinander `k` vollständige Aboreszenzen mit
+3. Der Greedy-Builder erzeugt nacheinander `k` vollständige Arboreszenzen mit
    jeweils genau einem nächsten Hop pro Nicht-Zielknoten.
 4. Bei der Auswahl früher Baumkanten wird geprüft, ob genügend gerichtete
    Restpfade für die folgenden Bäume erhalten bleiben.
 5. Für jeden Startknoten wird der Paketweg schrittweise simuliert.
 6. Bei einer ausgefallenen Baumkante wird am aktuellen Knoten zur nächsten
-   Aboreszenz gewechselt.
+   Arboreszenz gewechselt.
 7. Wiederholte Simulationszustände werden als Schleife erkannt; ein fehlender
    nächster Hop wird als Sackgasse erkannt.
 8. Die physische Erreichbarkeit wird unabhängig vom Ergebnis des
@@ -165,7 +165,7 @@ nicht mit den Anforderungen der Arbeit vermischen.
 
 | ID | Anforderung | Umsetzung und sichtbares Verhalten | Enthalten in |
 |---|---|---|---|
-| WE-01 | Knoten einzeln verschieben | Ein Knoten lässt sich mit der linken Maustaste ziehen; Kanten, Routen und Markierungen folgen. „Knotenpositionen zurücksetzen“ stellt die berechnete Anordnung wieder her. Die Positionen sind reine Anzeigedaten; Topologie und Routing bleiben unverändert. Auf dem Entwicklungszweig bleibt ein gezogener Knoten in der sichtbaren Fläche, sein Tooltip erscheint am Knoten, und die Pfeilspitzen der Aboreszenz sind sichtbar. | `main` (`ba4c99a`); Stabilisierung nur auf dem Entwicklungszweig |
+| WE-01 | Knoten einzeln verschieben | Ein Knoten lässt sich mit der linken Maustaste ziehen; Kanten, Routen und Markierungen folgen. „Knotenpositionen zurücksetzen“ stellt die berechnete Anordnung wieder her. Die Positionen sind reine Anzeigedaten; Topologie und Routing bleiben unverändert. Auf dem Entwicklungszweig bleibt ein gezogener Knoten in der sichtbaren Fläche, sein Tooltip erscheint am Knoten, und die Pfeilspitzen der Arboreszenz sind sichtbar. | `main` (`ba4c99a`); Stabilisierung nur auf dem Entwicklungszweig |
 | WE-02 | Lesbare Kanten ohne Route | Kanten, die auf keiner angezeigten Route liegen, sind deckend im vorhandenen Grauton gezeichnet. Die Legende erklärt sie als „Kante ohne Route“. | Entwicklungszweig |
 | WE-03 | Szenario speichern | „Szenario speichern“ lädt den fachlichen Zustand als JSON-Datei im vorhandenen Szenarioformat 1.0 herunter: Topologie, Zielknoten, Verfahren, Metrik, Ausfälle und die Pfade zum Zeitpunkt des Speicherns. Die aktuelle Einstellung zur Namensanzeige und manuell verschobene Knotenpositionen werden ebenfalls mitgespeichert. Die Szenariodatei kann lokal gespeichert werden; die laufende Sitzung liegt weiterhin nur im Arbeitsspeicher des Backends und geht bei einem Backend-Neustart verloren. Es entsteht keine dauerhaft gespeicherte Serversitzung. Die Anforderung erweitert FA-14 um API und Bedienelement. | Entwicklungszweig |
 | WE-04 | Szenario laden | „Szenario laden“ prüft Formatversion, Schema und Inhalt, berechnet alle Ergebnisse im Domänenkern neu und legt eine neue Sitzung an. Gespeicherte Pfade werden nur verglichen; bei einer Abweichung erscheint ein Hinweis. Eine abgewiesene Datei verändert den Zustand nicht und erhält eine verständliche Fehlermeldung. | Entwicklungszweig |

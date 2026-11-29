@@ -227,7 +227,7 @@ Darstellungsfehler durch extreme Werte. Eine Datei mit
 leerem Feld `visualization` schaltet die Namensanzeige ein (Vorgabewert des
 bestehenden Modells). Eine Anwendung auf dem Stand vor diesem Commit weist Dateien mit
 `node_display_positions` als ungültig ab, weil ihr Schema das Feld nicht
-kennt. Zoomstufe, Ausschnitt, „Route hervorheben“ und die gewählte Aboreszenz
+kennt. Zoomstufe, Ausschnitt, „Route hervorheben“ und die gewählte Arboreszenz
 werden nicht gespeichert. Beim Laden wird „Route hervorheben“ auf „Alle
 Routen“ gesetzt.
 
@@ -239,7 +239,7 @@ Routen“ gesetzt.
 - Zielversionen: Nur „1.0“ wird gelesen. Eine Migration älterer oder neuerer
   Formate gibt es nicht.
 - Nicht gespeichert werden: die Auswahl „Route hervorheben“, die gewählte
-  Aboreszenz, die Suchgrenze und das Ergebnis der automatischen Prüfung sowie
+  Arboreszenz, die Suchgrenze und das Ergebnis der automatischen Prüfung sowie
   das Ereignisprotokoll.
 - Der Vergleich mit `routing_snapshot` umfasst Pfade sowie betroffene und
   geänderte Knoten, nicht die Bonsai-Einzelschritte.

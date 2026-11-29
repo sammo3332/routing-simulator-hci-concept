@@ -13,7 +13,7 @@ Der Plan, auf dem die Umsetzung beruht, steht in
 Neben den Zoom-Schaltflächen über dem Graphen gibt es jetzt zwei weitere,
 „SVG“ und „PNG“. Ein Klick lädt ein Bild der **gesamten** Topologie herunter,
 so wie sie gerade eingestellt ist: mit den verschobenen Knoten, den gewählten
-Routen, den Pfeilen der Aboreszenz und den ausgefallenen Kanten. Über dem Bild
+Routen, den Pfeilen der Arboreszenz und den ausgefallenen Kanten. Über dem Bild
 stehen Topologie, Zielknoten, Routingverfahren und Zahl der Ausfälle, darunter
 die Legende. Es ist egal, wie weit gerade hineingezoomt ist.
 
@@ -42,7 +42,7 @@ Aus dem Auftrag vom 26. November 2026 und wie umgesetzt:
 | Festlegung | Umsetzung |
 |---|---|
 | gesamte Topologie, unabhängig von Zoom und Ausschnitt | ja, Prüfungen E-18, E-19 |
-| verschobene Knoten, gewählte Routen- und Aboreszenzanzeige | ja, E-5 bis E-7, E-21, E-23 bis E-25 |
+| verschobene Knoten, gewählte Routen- und Arboreszenzanzeige | ja, E-5 bis E-7, E-21, E-23 bis E-25 |
 | bestehende Farbbedeutungen, dunkler Hintergrund | ja, E-8, E-9, E-12 |
 | passende Legende, knappe Kopfzeile mit Topologie, Zielknoten, Routingverfahren, Ausfällen | ja, E-9, E-10 |
 | Beschriftungen und Pfeilspitzen soweit möglich im Bild | ja, E-13, E-15; überlange Namen werden gekürzt (E-35) |
@@ -82,9 +82,9 @@ Meldung im Ereignisprotokoll und in der Statuszeile:
 
 | Teil | Inhalt |
 |---|---|
-| Kopfzeile | „Failover Routing Visualizer“; Topologie, Zielknoten (Name und Kennung wie in der Auswahl), Routingverfahren (bei „Kürzester Pfad“ mit Metrik), Zahl der Ausfälle; bei Bonsai zusätzlich die gezeigte Aboreszenz; wenn nicht alle Routen zu sehen sind, die Routenanzeige („Route von B“, „Keine Route hervorgehoben“) |
+| Kopfzeile | „Failover Routing Visualizer“; Topologie, Zielknoten (Name und Kennung wie in der Auswahl), Routingverfahren (bei „Kürzester Pfad“ mit Metrik), Zahl der Ausfälle; bei Bonsai zusätzlich die gezeigte Arboreszenz; wenn nicht alle Routen zu sehen sind, die Routenanzeige („Route von B“, „Keine Route hervorgehoben“) |
 | Zeichnung | Kanten, Knoten, Pfeile und Ausfallmarkierungen der Ansicht; Namen nach der Option „Namen“ |
-| Legende | dieselben Einträge, Farben und Bezeichnungen wie unter dem Graphen; Aboreszenz nur bei Bonsai |
+| Legende | dieselben Einträge, Farben und Bezeichnungen wie unter dem Graphen; Arboreszenz nur bei Bonsai |
 | Hintergrund | der dunkle Hintergrund der Graphfläche, Trennlinien wie in der Oberfläche |
 
 Nicht im Bild: Klickflächen der Kanten, Tooltip, die hellblaue Auswahlmarkierung
@@ -185,7 +185,7 @@ Beide Beispiele sind unverändert aus der Oberfläche heruntergeladen (Schaltfl�
 die Ansicht im selben Zustand zum Vergleich.
 
 **1. Bonsai mit Routingfehler trotz physischer Verbindung** (Beispieltopologie
-`bonsai_routing_failure.json`, Kante A–T ausgefallen, Aboreszenz T1):
+`bonsai_routing_failure.json`, Kante A–T ausgefallen, Arboreszenz T1):
 [SVG](bildexport-beispiele/bonsai-ausfall.svg) ·
 [PNG](bildexport-beispiele/bonsai-ausfall.png)
 
@@ -237,7 +237,7 @@ Die erzeugten Dateien werden nicht nur angelegt, sondern **geöffnet**:
 - Das PNG wird vom Browser dekodiert und Pixel für Pixel ausgewertet:
   Signatur, Größe aus dem Dateikopf gegen die Größe des Bildes, undurchsichtig,
   Hintergrundfarbe in der Ecke, Farben der Routen, Ausfälle, des Ziels und der
-  Aboreszenz vorhanden.
+  Arboreszenz vorhanden.
 - Ein Rahmen von 8 Pixeln um das PNG enthält nur Hintergrund und die
   durchgehenden Trennlinien. Wäre ein Name oder eine Pfeilspitze am Rand
   abgeschnitten, träfe das den Rahmen.
@@ -308,7 +308,7 @@ Ergebnisse:
 | Build und Selbsttest der gepackten Datei (12 Einzelprüfungen) | bestanden |
 | Launcher-Tests unter Windows (`tests/test_desktop_launcher.py`) | 32 bestanden |
 | Fenstertest, Teile 1 bis 3 (16 blockierende Prüfungen: Start, Fenster, nur `127.0.0.1`, Beenden, Ausweichweg über den Browser) | bestanden |
-| Bildexport im Fenster, SVG (`image_export_svg_through_ui`): Dateiname `graph-smoke-test-…svg`, als XML geparst, vier Knoten, Aboreszenzpfeil, Kopfzeile, Legende, keine Verweise nach außen, keine Bedienelemente | bestanden |
+| Bildexport im Fenster, SVG (`image_export_svg_through_ui`): Dateiname `graph-smoke-test-…svg`, als XML geparst, vier Knoten, Arboreszenzpfeil, Kopfzeile, Legende, keine Verweise nach außen, keine Bedienelemente | bestanden |
 | Bildexport im Fenster, PNG (`image_export_png_through_ui`): 1760 × 1104 Pixel, 123 460 Bytes, PNG-Signatur, im Fenster dekodiert, Hintergrund (19, 23, 32), undurchsichtig, 4,5 % Nicht-Hintergrund, 1505 goldene und 4161 rote Pixel, Rand sauber | bestanden |
 | Export lässt Zustand unverändert, 0 Anfragen an die API (`image_export_leaves_state_unchanged`) | bestanden |
 | Szenario speichern und laden im Fenster (abgefangener Download) | bestanden |

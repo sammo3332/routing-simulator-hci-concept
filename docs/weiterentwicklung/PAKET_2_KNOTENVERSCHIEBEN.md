@@ -14,7 +14,7 @@ nach und behebt die dabei gefundenen Fehler. Die Bedienung selbst steht in
 |---|---|---|
 | P2-1 | Ein Knoten ließ sich aus der Graphfläche herausziehen, etwa hinter die Seitenleiste. Er war danach nicht mehr sichtbar. | N-9c: Knotenmitte bei x = 100, Graphfläche beginnt bei x = 306 |
 | P2-2 | Lag ein verschobener Knoten außerhalb des ursprünglichen Zeichenbereichs, erschien sein Namens-Tooltip weit entfernt. | N-11a: 212 Einheiten seitlicher Versatz |
-| P2-3 | Die Pfeilspitzen der Aboreszenz endeten in der Knotenmitte und wurden vom Knotenkreis verdeckt. Die Richtung war nicht ablesbar. Das war schon vor dem Knotenverschieben so (vgl. Screenshot S-03). | N-7b: Abstand der Pfeilspitze zur Knotenmitte 0 |
+| P2-3 | Die Pfeilspitzen der Arboreszenz endeten in der Knotenmitte und wurden vom Knotenkreis verdeckt. Die Richtung war nicht ablesbar. Das war schon vor dem Knotenverschieben so (vgl. Screenshot S-03). | N-7b: Abstand der Pfeilspitze zur Knotenmitte 0 |
 
 Keine Fehler zeigten sich bei: Beschriftungen, verbundenen Kanten,
 Ausfallmarkierungen, Zoom, Verschieben der Gesamtansicht, Einstellungswechseln,
@@ -43,7 +43,7 @@ importierte Koordinaten und Routingergebnisse werden nicht verändert.
 
 ## Vorher-/Nachher-Vergleich
 
-Aboreszenzpfeile (`topohub_mini.json`, Bonsai, zweiter Baum, ein Knoten
+Arboreszenzpfeile (`topohub_mini.json`, Bonsai, zweiter Baum, ein Knoten
 verschoben):
 
 | Vorher | Nachher |
@@ -80,12 +80,12 @@ und nach den Änderungen ausgeführt: vorher 29 von 33, nachher 33 von 33.
 | N-3b | Kantenausfall wird fachlich ausgewiesen | bestanden | bestanden |
 | N-3c | Erneuter Klick stellt die Kante wieder her | bestanden | bestanden |
 | N-4a | Ziel, Metrik, Routenhervorhebung und Verfahren erhalten die Anordnung | bestanden | bestanden |
-| N-4b | Wechsel der angezeigten Aboreszenz erhält die Anordnung (2 Bäume) | bestanden | bestanden |
+| N-4b | Wechsel der angezeigten Arboreszenz erhält die Anordnung (2 Bäume) | bestanden | bestanden |
 | N-5 | Kreuzmarkierung liegt auf der Mitte zwischen den verschobenen Knoten | bestanden | bestanden |
 | N-6 | „Einpassen“ behält die manuelle Anordnung | bestanden | bestanden |
-| N-7a | Aboreszenzpfeil beginnt am verschobenen Knoten | bestanden | bestanden |
+| N-7a | Arboreszenzpfeil beginnt am verschobenen Knoten | bestanden | bestanden |
 | N-7b | Pfeilspitze endet sichtbar am Rand des Zielknotens | **nicht bestanden** | bestanden |
-| N-7c | Aboreszenzpfeil folgt dem verschobenen Knoten | bestanden | bestanden |
+| N-7c | Arboreszenzpfeil folgt dem verschobenen Knoten | bestanden | bestanden |
 | N-8a | Zurücksetzen stellt die ursprünglichen Positionen wieder her | bestanden | bestanden |
 | N-8b | Zurücksetzen erhält die Ausfälle | bestanden | bestanden |
 | N-8c | Schaltfläche ist danach wieder inaktiv | bestanden | bestanden |

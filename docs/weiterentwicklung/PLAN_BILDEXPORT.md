@@ -62,7 +62,7 @@ und Dokumentation.
 | Nr. | Kriterium | Prüfung |
 |---|---|---|
 | B-1 | Mit geladener Topologie lassen sich eine SVG- und eine PNG-Datei speichern; ohne Topologie sind die Schaltflächen inaktiv. | Browserprüfung über das Download-Ereignis |
-| B-2 | Das Bild zeigt den aktuellen fachlichen Zustand: Zielknoten, aktuelle Routen, Routen vor dem Ausfall, ausgefallene Kanten mit Kreuz, Kanten ohne Route und im Bonsai-Modus die Pfeile der gewählten Aboreszenz. | Vergleich von Anzahl und Farbe der Linien und Knoten im SVG mit der Ansicht |
+| B-2 | Das Bild zeigt den aktuellen fachlichen Zustand: Zielknoten, aktuelle Routen, Routen vor dem Ausfall, ausgefallene Kanten mit Kreuz, Kanten ohne Route und im Bonsai-Modus die Pfeile der gewählten Arboreszenz. | Vergleich von Anzahl und Farbe der Linien und Knoten im SVG mit der Ansicht |
 | B-3 | Farben und Linienarten entsprechen der Legende der Oberfläche; die Legende ist im Bild enthalten. | Auslesen der Farbwerte im SVG |
 | B-4 | Die gesamte Topologie ist sichtbar, unabhängig von Zoom und Ausschnitt; manuell verschobene Knoten und die Option „Namen“ werden berücksichtigt. | Export bei 600 % Zoom und verschobenem Ausschnitt |
 | B-5 | Das SVG ist eigenständig: gültiges XML, keine externen Verweise, lässt sich ohne die Anwendung öffnen. Das PNG ist mindestens 1600 Pixel breit und nicht leer. | XML-Prüfung; PNG-Signatur, Abmessungen und Stichproben einzelner Bildpunkte |
@@ -99,7 +99,7 @@ Abweichungen vom Plan:
 |---|---|
 | unabhängig von den Paketen 1 bis 4, aufbauend auf der Basis | baut auf dem Integrationsstand auf; nur dort ohne Konflikt übertragbar, funktional von Paket 1 abhängig (Legende), siehe [PAKET_5_BILDEXPORT.md](PAKET_5_BILDEXPORT.md), „Abhängigkeiten“ |
 | ohne Topologie inaktive Schaltflächen | ohne Topologie gibt es die Werkzeugleiste und damit die Schaltflächen nicht |
-| Kopfzeile mit Topologie, Zielknoten, Routingverfahren, Ausfällen | zusätzlich bei Bonsai die gezeigte Aboreszenz und, wenn nicht alle Routen zu sehen sind, die Routenanzeige |
+| Kopfzeile mit Topologie, Zielknoten, Routingverfahren, Ausfällen | zusätzlich bei Bonsai die gezeigte Arboreszenz und, wenn nicht alle Routen zu sehen sind, die Routenanzeige |
 | – | Namen an Knoten werden im Bild auf 80 Zeichen gekürzt (ein Name mit 100 000 Zeichen ließ die Seite abstürzen) |
 | Schaltflächen „SVG“ und „PNG“ | wie geplant; die Beschriftung bleibt kurz, damit die Werkzeugleiste bei 900 Pixel Breite einzeilig bleibt |
 | Prüfung durch eigene Browserprüfgruppe und Erweiterung des Fenstertests | wie geplant (`50-bildexport.cjs`, Fenstertest); zusätzlich ein Vergleich der Oberfläche vor und nach der Änderung |

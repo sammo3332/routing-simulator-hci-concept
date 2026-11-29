@@ -8,7 +8,7 @@ ab:
 - ungerichtete physische Topologie,
 - zwei gerichtete Bögen je physischer Kante,
 - globale Kantenkonnektivität `k`,
-- `k` vollständige arc-disjunkte Aboreszenzen,
+- `k` vollständige arc-disjunkte Arboreszenzen,
 - sequentielle Greedy-Konstruktion,
 - zirkuläre Baumreihenfolge ab `T1`,
 - physischer Linkausfall deaktiviert beide Richtungen,
@@ -21,7 +21,7 @@ Primärquelle: Foerster, Kamisiński, Pignolet, Schmid und Trédan (2019), [*Bon
 | Datei | Aufgabe |
 |---|---|
 | `backend/failover_core/bonsai.py` | Connectivity, Greedy-Builder, Routingsimulation und Gesamtergebnis |
-| `backend/failover_core/models.py` | Aboreszenzen, gerichtete Bögen, Routingtrace und Statusmodelle |
+| `backend/failover_core/models.py` | Arboreszenzen, gerichtete Bögen, Routingtrace und Statusmodelle |
 | `backend/failover_core/search.py` | Strategieabhängige Suche nach minimalen kritischen Ausfallkombinationen |
 | `backend/api.py` | Sessionauswahl und serialisierte Bonsai-Ergebnisse |
 
@@ -92,6 +92,6 @@ vorberechnetem Fast Failover und vermeidet unnötige Neuberechnungen.
 
 `tests/fixtures/bonsai_routing_failure.json` besitzt wegen des Knotens `X` die
 globale Kantenkonnektivität `k = 1`. Nach Ausfall der Kante `a` bleibt für `A`
-der physische Weg `A-B-T` erhalten. Die einzige vorberechnete Aboreszenz wollte
+der physische Weg `A-B-T` erhalten. Die einzige vorberechnete Arboreszenz wollte
 jedoch `A-T` verwenden. Das zirkuläre Routing kehrt auf denselben Zustand zurück
 und meldet deshalb eine Bonsai-Schleife statt einer physischen Trennung.

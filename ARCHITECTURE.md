@@ -146,7 +146,7 @@ Der UI-unabhängige Domänenkern enthält:
 - deterministische Routingberechnung,
 - Szenarioimport und -export,
 - minimale Ausfallsuche als vom UI unabhängige Kernfunktion.
-- Kantenkonnektivität, Greedy-Aboreszenzen und zirkuläre Bonsai-Simulation.
+- Kantenkonnektivität, Greedy-Arboreszenzen und zirkuläre Bonsai-Simulation.
 
 Die Trennung ermöglicht automatisierte Tests ohne Browser und verhindert, dass
 Darstellungslogik in die Routingberechnung einfließt.
@@ -171,7 +171,7 @@ Visualisierung und ist kein Forschungsbeitrag zu Routingalgorithmen.
 Die Strategie `bonsai_greedy` arbeitet ausschließlich auf ungerichteten
 physischen Topologien. Jede physische Kante wird intern als zwei gerichtete
 Bögen behandelt. Die globale Kantenkonnektivität `k` bestimmt die Zahl der
-vollständigen, paarweise arc-disjunkten Aboreszenzen.
+vollständigen, paarweise arc-disjunkten Arboreszenzen.
 
 Die Bäume werden nacheinander vom Ziel aus aufgebaut. Kandidaten werden nach
 der resultierenden Tiefe und danach lexikografisch sortiert. Beim Bau von `Ti`
@@ -346,7 +346,7 @@ Das Verschieben ändert nur Anzeigepositionen im React-Zustand
 API-Anfrage aus und verändert weder die importierten Koordinaten noch das
 Routing. Auf dem Entwicklungszweig bleiben gezogene Knoten in der sichtbaren
 Fläche, der Tooltip erscheint am verschobenen Knoten, und die Pfeilspitzen der
-Aboreszenz enden am Knotenrand. Einzelheiten stehen in
+Arboreszenz enden am Knotenrand. Einzelheiten stehen in
 [docs/DRAGGABLE_NODES.md](docs/DRAGGABLE_NODES.md).
 
 ### Szenarien speichern und laden

@@ -35,7 +35,7 @@ Grundfunktionen, auch in `main` und in der Webanwendung:
 - Import von TopoHub-Node-Link-JSON, SNDlib-XML und einem begrenzten
   GraphML-Teilformat
 - deterministische kürzeste Pfade mit Hop-Anzahl oder Kantengewicht
-- Bonsai-Greedy mit vollständigen, bogendisjunkten Aboreszenzen
+- Bonsai-Greedy mit vollständigen, bogendisjunkten Arboreszenzen
 - manuelle, reversible Kantenausfälle und automatische Suche nach kritischen
   Ausfallkombinationen
 - getrennte Erkennung physischer Trennung, Routing-Schleife und Sackgasse
