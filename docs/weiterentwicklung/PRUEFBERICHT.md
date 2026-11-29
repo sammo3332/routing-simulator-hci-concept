@@ -288,8 +288,10 @@ Netzwerkverbindung (Abschnitt 3.3).
 - [Nr. 5](https://github.com/sammo3332/routing-simulator-hci-concept/actions/runs/45723755291): `claude/paket-4-windows-app`, `095a242` (nur Paket 4), erfolgreich, SHA-256 der Programmdatei `45C5A7241B83DA06C6AD5B4F57A34579B46120813E8D619AABB7464B3E471E26`.
 - [Nr. 4](https://github.com/sammo3332/routing-simulator-hci-concept/actions/runs/45722169773): `claude/integration-gesamtvorschlag`, `340ea4a` (früherer Integrationsstand), erfolgreich, SHA-256 `677682D99217B82928755A312BB8FAE8E565DDDC2C7812DC78EED28B2A142926`.
 
+- [Nr. 7](https://github.com/sammo3332/routing-simulator-hci-concept/actions/runs/45837535630): Commit `fe3e356` (vor der Korrektur für lange Namen), insgesamt erfolgreich; das Protokoll wurde nicht ausgewertet.
+
 Die Läufe Nr. 1 bis 3 gehören zur Entstehung von Paket 4 und sind in
-[PAKET_4_WINDOWS_APP.md](PAKET_4_WINDOWS_APP.md) beschrieben.
+[PAKET_4_WINDOWS_APP.md](PAKET_4_WINDOWS_APP.md) kurz erwähnt.
 
 ### 4.6 Beobachtungen im Protokoll des Laufs
 
