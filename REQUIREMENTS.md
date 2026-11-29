@@ -1,12 +1,13 @@
 # Implementierter Anforderungsumfang
 
-Stand: 24. September 2026 · ergänzt am 27. November 2026 um den Abschnitt
+Stand: 24. September 2026 · ergänzt am 29. November 2026 um den Abschnitt
 [Ergänzungen nach der Bachelorarbeit](#ergänzungen-nach-der-bachelorarbeit)
 
-Dieses Dokument beschreibt ausschließlich den im aktuellen Repository
-implementierten und überprüften Funktionsumfang des Failover Routing
-Visualizers. Maßgeblich sind der Code auf `main`, die automatisierten Tests und
-die aktuelle [Architekturdokumentation](ARCHITECTURE.md).
+Dieses Dokument beschreibt ausschließlich den im Repository implementierten und
+überprüften Funktionsumfang des Failover Routing Visualizers. Maßgeblich sind
+der Code des jeweiligen Zweigs (die Referenzzweige für den Stand der Arbeit,
+`demo/weiterentwicklung` für die Ergänzungen), die automatisierten Tests und die
+aktuelle [Architekturdokumentation](ARCHITECTURE.md).
 
 Die Abschnitte bis einschließlich „Automatisierte Nachweise“ beschreiben den
 Stand der Bachelorarbeit; ihre IDs bleiben unverändert. Was danach auf dem
@@ -119,7 +120,8 @@ Die später hinzugekommenen Endpunkte für Szenarien stehen unter
 
 ## Validierung und Reproduzierbarkeit
 
-- Importdateien sind auf 10 MiB begrenzt.
+- Importdateien sind auf 10 MiB begrenzt (auf dem Demo-Zweig einstellbar,
+  siehe Ergänzungen).
 - Topologie-, Knoten- und Kantenstrukturen werden vor der Berechnung validiert.
 - Unbekannte Zielknoten und Kanten-IDs werden abgewiesen.
 - XML-Dateien mit DTD- oder Entity-Deklarationen werden abgewiesen.
@@ -155,30 +157,28 @@ Weitere Nachweise befinden sich in der
 
 ## Ergänzungen nach der Bachelorarbeit
 
-Stand: 26. November 2026 · Entwicklungszweig `claude/paket-5-bildexport`,
-Code-Stand `7cf4166`
+Stand: 29. November 2026 · Entwicklungszweig `claude/paket-5-bildexport`
+(Code-Stand `7cf4166`) und Zweig `demo/weiterentwicklung`
 
 Die folgenden Anforderungen kamen nach der Bachelorarbeit hinzu. Sie gehören
 nicht zum evaluierten Stand und wurden nicht in einer Benutzerstudie
-untersucht. Ihre IDs beginnen mit `WE` (Weiterentwicklung), damit sie sich
-nicht mit den Anforderungen der Arbeit vermischen.
+untersucht. Ihre IDs beginnen mit `WE` (Weiterentwicklung), damit sie sich nicht
+mit denen der Arbeit vermischen. „Demo“ ist der öffentliche Dienst aus dem
+Zweig `demo/weiterentwicklung`.
 
 | ID | Anforderung | Umsetzung und sichtbares Verhalten | Enthalten in |
 |---|---|---|---|
-| WE-01 | Knoten einzeln verschieben | Ein Knoten lässt sich mit der linken Maustaste ziehen; Kanten, Routen und Markierungen folgen. „Knotenpositionen zurücksetzen“ stellt die berechnete Anordnung wieder her. Die Positionen sind reine Anzeigedaten; Topologie und Routing bleiben unverändert. Auf dem Entwicklungszweig bleibt ein gezogener Knoten in der sichtbaren Fläche, sein Tooltip erscheint am Knoten, und die Pfeilspitzen der Arboreszenz sind sichtbar. | `main` (`ba4c99a`); Stabilisierung nur auf dem Entwicklungszweig |
-| WE-02 | Lesbare Kanten ohne Route | Kanten, die auf keiner angezeigten Route liegen, sind deckend im vorhandenen Grauton gezeichnet. Die Legende erklärt sie als „Kante ohne Route“. | Entwicklungszweig |
-| WE-03 | Szenario speichern | „Szenario speichern“ lädt den fachlichen Zustand als JSON-Datei im vorhandenen Szenarioformat 1.0 herunter: Topologie, Zielknoten, Verfahren, Metrik, Ausfälle und die Pfade zum Zeitpunkt des Speicherns. Die aktuelle Einstellung zur Namensanzeige und manuell verschobene Knotenpositionen werden ebenfalls mitgespeichert. Die Szenariodatei kann lokal gespeichert werden; die laufende Sitzung liegt weiterhin nur im Arbeitsspeicher des Backends und geht bei einem Backend-Neustart verloren. Es entsteht keine dauerhaft gespeicherte Serversitzung. Die Anforderung erweitert FA-14 um API und Bedienelement. | Entwicklungszweig |
-| WE-04 | Szenario laden | „Szenario laden“ prüft Formatversion, Schema und Inhalt, berechnet alle Ergebnisse im Domänenkern neu und legt eine neue Sitzung an. Gespeicherte Pfade werden nur verglichen; bei einer Abweichung erscheint ein Hinweis. Eine abgewiesene Datei verändert den Zustand nicht und erhält eine verständliche Fehlermeldung. | Entwicklungszweig |
-| WE-05 | Graphexport als SVG und PNG | „SVG“ und „PNG“ in der Werkzeugleiste laden ein Bild der gesamten Topologie im aktuellen Zustand herunter, unabhängig von Zoom und Ausschnitt, mit Kopfzeile und Legende. Das SVG ist eigenständig, das PNG mindestens 1600 Pixel breit. Der Export stellt keine Anfrage an die API und berechnet kein Routing. | Entwicklungszweig |
-| WE-06 | Windows-Programm | `FailoverRoutingVisualizer.exe` startet die vorhandene Oberfläche und den vorhandenen Python-Kern in einem eigenen Fenster. Der Server lauscht nur auf `127.0.0.1` und endet mit dem Fenster; ohne WebView2 öffnet sich der Standardbrowser. Python, Node.js und eine Internetverbindung sind zur Laufzeit nicht nötig. | Entwicklungszweig, Testpaket |
+| WE-01 | Knoten einzeln verschieben | Ein Knoten lässt sich mit der linken Maustaste ziehen, Kanten, Routen und Markierungen folgen; „Knotenpositionen zurücksetzen“ stellt die berechnete Anordnung wieder her. Die Positionen sind reine Anzeigedaten, Topologie und Routing bleiben unverändert. | `main` (`ba4c99a`); Stabilisierung (Knoten bleibt in der sichtbaren Fläche, Tooltip am Knoten, sichtbare Pfeilspitzen der Arboreszenz) auf dem Entwicklungszweig und in der Demo |
+| WE-02 | Lesbare Kanten ohne Route | Kanten, die auf keiner angezeigten Route liegen, sind deckend im vorhandenen Grauton gezeichnet; die Legende erklärt sie als „Kante ohne Route“. | Entwicklungszweig, Demo |
+| WE-03 | Szenario speichern | „Szenario speichern“ lädt Topologie, Zielknoten, Verfahren, Metrik, Ausfälle, die Pfade zum Zeitpunkt des Speicherns, Namensanzeige und manuell verschobene Knotenpositionen als JSON-Datei im Szenarioformat 1.0 herunter. Es entsteht keine dauerhafte Serversitzung; die Anforderung erweitert FA-14 um API und Bedienelement. | Entwicklungszweig, Demo |
+| WE-04 | Szenario laden | „Szenario laden“ prüft Formatversion, Schema und Inhalt, berechnet alle Ergebnisse im Domänenkern neu und legt eine neue Sitzung an; gespeicherte Pfade werden nur verglichen und bei einer Abweichung mit einem Hinweis gemeldet. Eine abgewiesene Datei verändert den Zustand nicht und erhält eine verständliche Fehlermeldung. | Entwicklungszweig, Demo |
+| WE-05 | Graphexport als SVG und PNG | „SVG“ und „PNG“ laden ein Bild der gesamten Topologie im aktuellen Zustand herunter, unabhängig von Zoom und Ausschnitt, mit Kopfzeile und Legende. Das SVG ist eigenständig, das PNG mindestens 1600 Pixel breit; der Export stellt keine API-Anfrage und berechnet kein Routing. | Entwicklungszweig, Demo |
+| WE-06 | Windows-Programm | `FailoverRoutingVisualizer.exe` startet die vorhandene Oberfläche und den Python-Kern in einem eigenen Fenster; der Server lauscht nur auf `127.0.0.1` und endet mit dem Fenster. Python, Node.js und eine Internetverbindung sind zur Laufzeit nicht nötig. | Entwicklungszweig, Testpaket; nicht in der Demo |
 
-### Zusätzliche HTTP-Schnittstellen
-
-| Methode und Pfad | Implementierte Funktion |
-|---|---|
-| `GET /api/sessions/{session_id}/scenario` | aktuellen Zustand der Sitzung als Szenario ausgeben |
-| `POST /api/sessions/{session_id}/scenario` | wie `GET`, zusätzlich mit dem Ansichtszustand aus der Oberfläche |
-| `POST /api/sessions/import-scenario` | Szenariodatei prüfen, Ergebnisse neu berechnen und als neue Sitzung anlegen |
+Für die Szenarien kamen drei Endpunkte hinzu (`GET` und `POST
+/api/sessions/{session_id}/scenario`, `POST /api/sessions/import-scenario`);
+sie sind in [ARCHITECTURE.md](ARCHITECTURE.md), Abschnitt „Szenarien speichern
+und laden“, beschrieben.
 
 ### Zusätzliche Validierung
 
@@ -188,24 +188,19 @@ nicht mit den Anforderungen der Arbeit vermischen.
 - Nicht endliche Zahlen und übertief verschachtelte Dateien werden abgewiesen.
 - Anzeigepositionen für unbekannte Knoten und Werte jenseits von ±100 000
   Einheiten werden beim Speichern und beim Laden abgewiesen.
+- Auf dem Demo-Zweig lassen sich Dateigröße, Knoten- und Kantenzahl, Sessions
+  und die Dauer der Ausfallsuche begrenzen (Demo: 1 MiB, 300 Knoten, 1000
+  Kanten, 100 Sessions, 20 Sekunden); nicht endliche Zahlen im Rumpf einer
+  Anfrage werden dort mit 422 abgewiesen. Siehe [ARCHITECTURE.md](ARCHITECTURE.md),
+  Abschnitt „Schutzgrenzen der Demo“.
 
 ### Automatisierte Nachweise der Weiterentwicklung
 
-Für den Code-Stand `7cf416607d83453f856b6e3ba5299f3f47f04241` wurden am
-26. November 2026 folgende Ergebnisse dokumentiert. Die Tabelle zum Stand der
-Arbeit oben bleibt davon unberührt.
-
-| Prüfung | Ergebnis |
-|---|---:|
-| Python-/Backend-/API-Tests | 128 bestanden |
-| Frontend-Logiktests | 58 bestanden |
-| Browserprüfungen in Chromium | 113 von 113 bestanden |
-| JavaScript-Linting mit Oxlint | bestanden |
-| Produktions-Build mit Vite | bestanden |
-| Windows-Runner von GitHub, Lauf Nr. 8: Build, Selbsttest, Launcher-Tests, blockierende Teile des Fenstertests mit Szenario und Bildexport, Betrieb bei gesperrtem Internetzugang | bestanden |
-
-Der nicht blockierende Teil des Fenstertests zum Windows-Dialog „Speichern
-unter“ ist nicht bestanden; das Speichern über diesen Dialog ist damit nicht
-automatisiert belegt. Manuelle Rückmeldungen und weitere Grenzen stehen im
-[Prüfbericht](docs/weiterentwicklung/PRUEFBERICHT.md) und in der
+Am Code-Stand `7cf4166` bestanden am 26. November 2026 128 Backend-Tests, 58
+Frontend-Tests und 113 von 113 Browserprüfungen, am Stand des Demo-Zweigs am
+29. November 2026 169, 61 und 129. Der nicht blockierende Teil des Fenstertests
+zum Windows-Dialog „Speichern unter“ ist nicht bestanden; das Speichern über
+diesen Dialog ist damit nicht automatisiert belegt. Zahlen je Commit, die
+Windows-Läufe und die Grenzen der Prüfung stehen im
+[Prüfbericht](docs/weiterentwicklung/PRUEFBERICHT.md), offene Punkte in der
 [Übergabe](docs/weiterentwicklung/UEBERGABE.md).

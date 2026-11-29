@@ -62,15 +62,20 @@ den eingebundenen `dist`-Ordner aus. Damit besitzen Browser und API dieselbe
 Origin und benötigen weder Vite-Proxy noch CORS-Konfiguration.
 
 `render.yaml` beschreibt einen einzelnen Docker-Web-Service in Frankfurt mit
-`/api/health` als Healthcheck. Die vollständige Anwendung wird unter
+`/api/health` als Healthcheck. Auf `main` ist das der Studiendienst: Die
+vollständige Anwendung wird unter
 [routing-simulator-hci-concept.onrender.com](https://routing-simulator-hci-concept.onrender.com/)
-bereitgestellt. Oberfläche und API verwenden dort dieselbe Basis-URL. Wegen des
-prozesslokalen `SessionStore` darf der Prototyp nicht auf mehrere Instanzen
-oder Worker skaliert werden.
+bereitgestellt und folgt `main`. Oberfläche und API verwenden dort dieselbe
+Basis-URL. Wegen des prozesslokalen `SessionStore` darf der Prototyp nicht auf
+mehrere Instanzen oder Worker skaliert werden.
 
-Das Deployment folgt `main`. Die Ergänzungen des Entwicklungszweigs (siehe
-[Ergänzungen nach der Bachelorarbeit](#ergänzungen-nach-der-bachelorarbeit))
-sind in der Webanwendung nicht enthalten.
+Auf dem Zweig `demo/weiterentwicklung` beschreiben `render.yaml` und
+`Dockerfile` einen zweiten, getrennten Dienst, die öffentliche Demo unter
+[routing-simulator-weiterentwicklung.onrender.com](https://routing-simulator-weiterentwicklung.onrender.com/)
+(kostenloser Tarif, nur manuelle Aktualisierung). Sie enthält die Ergänzungen
+des Entwicklungszweigs und Schutzgrenzen (siehe
+[Ergänzungen nach der Bachelorarbeit](#ergänzungen-nach-der-bachelorarbeit)).
+Die Webanwendung aus `main` enthält beides nicht.
 
 ## Schichten und Verantwortlichkeiten
 
@@ -131,7 +136,9 @@ folgen bewusst akzeptierte Grenzen:
 
 - Sessions gehen bei einem Backend-Neustart verloren,
 - Sessions werden nicht zwischen mehreren Backend-Prozessen geteilt,
-- es gibt derzeit keine Ablauf- oder Löschstrategie,
+- es gibt keine Ablauf- oder Löschstrategie; nur auf dem Demo-Zweig lässt sich
+  die Zahl der Sessions begrenzen (siehe
+  [Ergänzungen nach der Bachelorarbeit](#ergänzungen-nach-der-bachelorarbeit)),
 - die Session-ID muss im Browser verfügbar bleiben.
 
 Daran ändert die spätere Szenariospeicherung nichts: Eine Szenariodatei liegt
@@ -145,7 +152,7 @@ Der UI-unabhängige Domänenkern enthält:
 - Parser und Validierung für TopoHub-JSON, SNDlib-XML und GraphML,
 - deterministische Routingberechnung,
 - Szenarioimport und -export,
-- minimale Ausfallsuche als vom UI unabhängige Kernfunktion.
+- minimale Ausfallsuche als vom UI unabhängige Kernfunktion,
 - Kantenkonnektivität, Greedy-Arboreszenzen und zirkuläre Bonsai-Simulation.
 
 Die Trennung ermöglicht automatisierte Tests ohne Browser und verhindert, dass
@@ -171,11 +178,11 @@ Visualisierung und ist kein Forschungsbeitrag zu Routingalgorithmen.
 Die Strategie `bonsai_greedy` arbeitet ausschließlich auf ungerichteten
 physischen Topologien. Jede physische Kante wird intern als zwei gerichtete
 Bögen behandelt. Die globale Kantenkonnektivität `k` bestimmt die Zahl der
-vollständigen, paarweise arc-disjunkten Arboreszenzen.
+vollständigen, paarweise bogendisjunkten Arboreszenzen.
 
 Die Bäume werden nacheinander vom Ziel aus aufgebaut. Kandidaten werden nach
 der resultierenden Tiefe und danach lexikografisch sortiert. Beim Bau von `Ti`
-wird ein Bogen `(u, v)` nur übernommen, wenn im unbenutzten Arc-Graphen ohne
+wird ein Bogen `(u, v)` nur übernommen, wenn im unbenutzten Bogengraphen ohne
 diesen Bogen noch mindestens `k-i` bogendisjunkte Wege von `u` zum Ziel
 existieren.
 
@@ -279,7 +286,8 @@ Unterstützte Eingabeformate:
 Der Import normalisiert Knoten, Kanten, Positionen und Gewichte in das gemeinsame
 Domänenmodell. Validiert werden unter anderem eindeutige IDs, gültige
 Kantenendpunkte, endliche nichtnegative Gewichte und ein Dateigrößenlimit von
-10 MiB. DTD- und Entity-Deklarationen in XML werden abgewiesen.
+10 MiB (auf dem Demo-Zweig einstellbar, siehe Ergänzungen). DTD- und
+Entity-Deklarationen in XML werden abgewiesen.
 
 ## Qualitätsabsicherung
 
@@ -303,27 +311,22 @@ reproduzierbarer Szenarien visuell geprüft.
 
 Nicht Teil des gegenwärtigen Prototyps sind insbesondere dauerhafte Persistenz,
 verteilte Sessions, Mehrbenutzerbetrieb, eine neue Routingheuristik und eine
-vollständige mobile Optimierung. Diese Punkte sind mögliche Erweiterungen, aber
-keine Voraussetzung für die Untersuchung der HCI-orientierten
-Failover-Visualisierung.
+vollständige mobile Optimierung. Sie wären mögliche Erweiterungen, sind für die
+Untersuchung der Failover-Visualisierung aber nicht nötig.
 
 ## Ergänzungen nach der Bachelorarbeit
 
-Stand: 26. November 2026 · Entwicklungszweig `claude/paket-5-bildexport`,
-Code-Stand `7cf4166`
+Stand: 29. November 2026 · Entwicklungszweig `claude/paket-5-bildexport`
+(Code-Stand `7cf4166`) und der darüber liegende Zweig `demo/weiterentwicklung`
 
 Dieser Abschnitt beschreibt Änderungen nach der Bachelorarbeit. Sie gehören
 nicht zum evaluierten Stand und sind, mit Ausnahme des Knotenverschiebens,
-weder in `main` noch in der Webanwendung enthalten. Die Abschnitte oben
-beschreiben weiterhin den damaligen Stand.
-
-| Ergänzung | Betroffene Teile | Neue Schnittstelle oder neuer Ablauf |
-| --- | --- | --- |
-| Knoten verschieben (in `main` seit `ba4c99a`, auf dem Entwicklungszweig stabilisiert) | Frontend | keine API; Anzeigepositionen im React-Zustand |
-| Kanten ohne Route deckend grau, mit Legendeneintrag | Frontend | keine |
-| Szenarien speichern und laden | Frontend, API, Domänenkern | drei Endpunkte, Download und Upload einer Datei |
-| Bildexport als SVG und PNG | Frontend | keine API; Kopie der angezeigten Zeichnung |
-| Windows-Programm | neuer Starter unter `desktop/` | startet die vorhandene FastAPI-Anwendung lokal in einem Fenster |
+weder in `main` noch in der Webanwendung aus `main` enthalten; die Abschnitte
+oben beschreiben weiterhin den damaligen Stand. Knoten verschieben, deckend
+graue Kanten ohne Route und der Bildexport betreffen nur das Frontend, die
+Szenarien auch API und Domänenkern, und das Windows-Programm ist ein neuer
+Starter unter `desktop/`. Einzelheiten, Prüfungen und Grenzen stehen in den
+Paketdokumenten unter `docs/weiterentwicklung/`.
 
 ```mermaid
 flowchart TB
@@ -342,12 +345,9 @@ flowchart TB
 ### Knoten verschieben
 
 Das Verschieben ändert nur Anzeigepositionen im React-Zustand
-(`src/hooks/useGraphLayout.js`, `src/utils/graphLayout.js`). Es löst keine
-API-Anfrage aus und verändert weder die importierten Koordinaten noch das
-Routing. Auf dem Entwicklungszweig bleiben gezogene Knoten in der sichtbaren
-Fläche, der Tooltip erscheint am verschobenen Knoten, und die Pfeilspitzen der
-Arboreszenz enden am Knotenrand. Einzelheiten stehen in
-[docs/DRAGGABLE_NODES.md](docs/DRAGGABLE_NODES.md).
+(`src/hooks/useGraphLayout.js`, `src/utils/graphLayout.js`) und löst keine
+API-Anfrage aus; Koordinaten der Topologie und Routing bleiben unverändert.
+Einzelheiten stehen in [docs/DRAGGABLE_NODES.md](docs/DRAGGABLE_NODES.md).
 
 ### Szenarien speichern und laden
 
@@ -359,83 +359,50 @@ Arboreszenz enden am Knotenrand. Einzelheiten stehen in
 
 Als Dateiformat dient das vorhandene Szenarioschema
 `backend/schemas/failover-scenario.schema.json` mit der Formatversion „1.0“;
-serialisieren konnte der Domänenkern Szenarien schon vorher (FA-14). Eine
-Datei enthält Topologie, Zielknoten, Verfahren, Metrik, ausgefallene Kanten und
-einen `routing_snapshot`. Im Dateiformat und in der API ist der Ansichtszustand
-optional. Beim Speichern über die Oberfläche werden die aktuelle Einstellung
-zur Namensanzeige und manuell verschobene Knotenpositionen automatisch
-mitgespeichert. Diese Positionen sind Anzeigekoordinaten und stehen getrennt
-von den Topologiekoordinaten.
-
-```mermaid
-sequenceDiagram
-    actor U as Nutzer:in
-    participant F as React-Frontend
-    participant A as FastAPI
-    participant S as SessionStore
-    participant C as Domänenkern
-
-    U->>F: Szenario speichern
-    F->>A: POST /api/sessions/{session_id}/scenario mit Ansichtszustand
-    A->>S: Sitzung lesen
-    A->>C: Zustand auswerten und als Szenario serialisieren
-    A-->>F: Szenario als JSON
-    F-->>U: Download der Datei
-
-    U->>F: Szenario laden und Datei wählen
-    F->>A: POST /api/sessions/import-scenario mit dem Dateiinhalt
-    A->>C: Formatversion, Schema und Inhalt prüfen
-    A->>C: Routing neu berechnen, routing_snapshot nur vergleichen
-    A->>S: neue Sitzung anlegen
-    A-->>F: Sitzung, Ergebnis, Ansichtszustand und Ergebnis des Vergleichs
-```
-
-Für die Einordnung wichtig:
-
-- **Keine dauerhafte serverseitige Sitzung.** Beim Speichern legt das Backend
-  keine dauerhafte Serversitzung ab. Das Frontend lädt die Antwort als Datei
-  herunter; wohin sie gelangt, bestimmt der Browser oder im Windows-Programm
-  der Dialog „Speichern unter“. Sitzungen bleiben flüchtig und gehen beim
-  Neustart des Backends verloren.
-- **Neuberechnung beim Laden.** Die angezeigten Ergebnisse stammen immer aus
-  einer neuen Berechnung im Domänenkern. Der gespeicherte `routing_snapshot`
-  wird nur verglichen; weicht er ab, zeigt die Oberfläche die Neuberechnung mit
-  einem Hinweis.
-- **Neue Sitzung erst nach vollständiger Prüfung.** Eine abgewiesene Datei
-  verändert weder den `SessionStore` noch die Oberfläche. Prüfung und
-  Neuberechnung laufen außerhalb der Ereignisschleife, sodass andere Anfragen
-  weiter beantwortet werden.
+serialisieren konnte der Domänenkern Szenarien schon vorher (FA-14). Der
+Ansichtszustand (Namensanzeige, manuell verschobene Knotenpositionen) ist
+optional und steht getrennt von den Topologiekoordinaten. Beim Speichern legt
+das Backend nichts dauerhaft ab; das Frontend lädt die Antwort als Datei
+herunter, im Windows-Programm über den Dialog „Speichern unter“. Beim Laden
+stammen die angezeigten Ergebnisse immer aus einer neuen Berechnung im
+Domänenkern. Der gespeicherte `routing_snapshot` wird nur verglichen, bei einer
+Abweichung zeigt die Oberfläche die Neuberechnung mit einem Hinweis. Eine neue
+Sitzung entsteht erst nach vollständiger Prüfung; eine abgewiesene Datei
+verändert weder den `SessionStore` noch die Oberfläche. Prüfung und
+Neuberechnung laufen außerhalb der Ereignisschleife. Der Ablauf ist in
+[PAKET_3_SZENARIEN.md](docs/weiterentwicklung/PAKET_3_SZENARIEN.md)
+beschrieben.
 
 ### Bildexport
 
 Der Export liegt vollständig im Frontend (`src/utils/graphImageExport.js`,
 `src/utils/imageExport.js`). Er kopiert die angezeigte Zeichnung, entfernt
-Bedienelemente und ergänzt Kopfzeile und Legende; die Legende stammt aus
-derselben Liste wie unter dem Graphen (`src/utils/graphLegend.js`). Das PNG
-entsteht, indem der Browser dieses SVG auf eine Zeichenfläche malt. Der Export
-stellt keine Anfrage an die API, berechnet kein neues Routing und verändert
-weder Zustand noch Ansicht.
+Bedienelemente und ergänzt Kopfzeile und Legende; das PNG entsteht, indem der
+Browser dieses SVG auf eine Zeichenfläche malt. Es gibt keine API-Anfrage und
+kein neues Routing.
 
 ### Windows-Programm
 
 `desktop/launcher.py` startet die vorhandene FastAPI-Anwendung
-(`backend.api.create_app`) mit der gebauten Oberfläche aus `dist/`. Es gibt
-keine zweite Oberfläche und keine zweite Routingimplementierung.
+(`backend.api.create_app`) mit der gebauten Oberfläche aus `dist/`, ohne zweite
+Oberfläche und ohne zweite Routingimplementierung. Der Server läuft als Thread
+im Programm und lauscht nur auf `127.0.0.1` an einem frei gewählten Port; die
+Oberfläche erscheint in einem WebView2-Fenster (pywebview), ersatzweise im
+Standardbrowser. Andere Programme und Webseiten auf demselben Rechner können den
+lokalen Port erreichen, solange das Programm läuft, denn `Origin` und `Host`
+werden nicht geprüft. Bedienung, Build und Prüfskripte stehen in
+[docs/WINDOWS_APP.md](docs/WINDOWS_APP.md).
 
-- Der Server läuft als Thread im Programm und lauscht nur auf `127.0.0.1` an
-  einem frei gewählten Port.
-- Die Oberfläche erscheint in einem Fenster mit Microsoft Edge WebView2
-  (pywebview). Fehlt WebView2, öffnet sich der Standardbrowser.
-- Das Schließen des Fensters beendet Server und Programm. Sitzungen liegen wie
-  bisher nur im Arbeitsspeicher.
-- Downloads sind im Fenster zugelassen; Szenario- und Bildexport öffnen dort
-  den Windows-Dialog „Speichern unter“.
-- PyInstaller packt Oberfläche, Backend und Szenarioschema in eine
-  Programmdatei. Die Startseite verweist auf keine externe Adresse.
-- Andere Programme und Webseiten auf demselben Rechner können den lokalen Port
-  erreichen, solange das Programm läuft. `Origin` und `Host` werden nicht
-  geprüft.
+### Schutzgrenzen der Demo
 
-Bedienung, Build und Prüfskripte stehen in
-[docs/WINDOWS_APP.md](docs/WINDOWS_APP.md), Testzahlen und Windows-Läufe im
-[Prüfbericht](docs/weiterentwicklung/PRUEFBERICHT.md).
+Auf dem Zweig `demo/weiterentwicklung` lassen sich über Umgebungsvariablen
+Dateigröße (`FRV_MAX_UPLOAD_BYTES`), Knoten- und Kantenzahl (`FRV_MAX_NODES`,
+`FRV_MAX_EDGES`), Zahl der Sessions (`FRV_MAX_SESSIONS`, die am längsten
+unbenutzte wird verworfen) und Dauer der Ausfallsuche (`FRV_MAX_SEARCH_SECONDS`)
+begrenzen; `FRV_NOINDEX` schließt Suchmaschinen aus. Das `Dockerfile` der Demo
+setzt 1 MiB, 300 Knoten, 1000 Kanten, 100 Sessions und 20 Sekunden. Ohne diese
+Variablen gelten die Grenzen des Standes der Arbeit, auch im Windows-Programm.
+Überschreitet eine Ausfallsuche ihre Zeitgrenze, endet sie mit einem Fehler
+(422, Code `search_time_limit`) und liefert kein Ergebnis. Nicht endliche Zahlen
+im Rumpf einer Anfrage werden unabhängig von den Einstellungen mit 422
+abgewiesen. Einzelheiten stehen in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
