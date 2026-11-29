@@ -340,6 +340,29 @@ Windows-Dialog „Speichern unter“ ist für Bilder wie für Szenarien nicht
 automatisiert belegt (4.3). Einzelheiten und Werte stehen in
 [PAKET_5_BILDEXPORT.md](PAKET_5_BILDEXPORT.md), Abschnitt „Windows“.
 
+### 4.9 Lauf am Stand des Demo-Zweigs
+
+- Lauf: [Windows-App Nr. 9](https://github.com/sammo3332/routing-simulator-hci-concept/actions/runs/46323156994), 29. November 2026, von Hand ausgelöst, Ergebnis: erfolgreich.
+- Geprüfter Commit: `8160868f89affef0bba14e07e9cd002a7dc92e71` (`demo/weiterentwicklung`; Code wie `dcc131d`, danach nur Dokumentation und Bilder).
+- Umgebung: Microsoft Windows Server 2025 Datacenter, WebView2 157.0.4341.60.
+- Programmdatei: Artefakt [`FailoverRoutingVisualizer-windows`](https://github.com/sammo3332/routing-simulator-hci-concept/actions/runs/46323156994/artifacts/15334657200), SHA-256 `97CC4E3B398B081813CAFAB460B378BCCAE2E8871FD1B64DCD486C57D02D6169`, Ablauf des Artefakts am 27. Februar 2027.
+- Nachweise: Artefakt [`windows-pruefnachweise`](https://github.com/sammo3332/routing-simulator-hci-concept/actions/runs/46323156994/artifacts/15334827122).
+
+Alle Schritte des Laufs bestanden: Build und Selbsttest der gepackten Datei (die
+zwölf Einzelprüfungen stehen in der Ausgabe der Prüfung ohne Internetzugang),
+die Launcher-Tests unter Windows, der Fenstertest (unter anderem Dateiimport,
+Routing, SVG- und PNG-Export mit 1760 × 1104 Pixeln und 0 Anfragen an die API,
+Szenario speichern und laden mit abgefangenem Download)
+und die Prüfung ohne Internetzugang (mit Sperre erreichen weder Programm noch
+Seite das Internet, ohne Sperre ja). Wie in 4.3 meldet der nicht blockierende
+Teil für den Windows-Dialog „Speichern unter“ weiterhin „nicht bestanden“: Der
+Dialog öffnet sich, nimmt den Dateinamen aber nicht an.
+
+Der Lauf zeigt, dass das Paket mit der korrigierten Schreibweise und den
+Änderungen des Demo-Zweigs baut und diese Prüfungen besteht. Er ersetzt keine
+Prüfung von Hand: Die Rückmeldungen des Autors in 4.3 beziehen sich auf ein
+früheres Paket.
+
 ## 5. Unabhängige Prüfung
 
 Stand der Befunde nach Paket 5: unverändert. Paket 5 (Bildexport,
@@ -462,15 +485,16 @@ keine Prüfung mit Nutzenden.
 | | |
 |---|---|
 | Adresse | https://routing-simulator-weiterentwicklung.onrender.com/ (kostenloser Render-Tarif) |
-| Zweig | `demo/weiterentwicklung`, beim Einrichten auf `0aebdce` |
+| Zweig | `demo/weiterentwicklung`; erste Prüfung am Stand `0aebdce`, zweite nach dem manuellen Deploy von `80ef22c` |
 | Code gegenüber `7cf4166` | `405c718` Schutzgrenzen und A6 · `41e7bd0` Kennzeichnung · `7a68e50` Render-Konfiguration · `7541aac` Zeitgrenze der Ausfallsuche · `59c3036` Dockerfile mit 20 s; die übrigen Commits ändern nur Dokumentation und Prüfskripte |
-| Ausgelieferte Oberfläche | `assets/index-BNceY4EW.js`, derselbe Dateiname wie beim lokalen Build von `0aebdce` (Vite benennt nach Inhalt) |
+| Ausgelieferte Oberfläche | zuerst `assets/index-BNceY4EW.js` (Stand `0aebdce`), nach dem Deploy `assets/index-B5tA285k.js`; Letztere ist byte-identisch mit dem lokalen Build von `dcc131d` (SHA-256 beginnt mit `fbb37242cbaf4b6d`) und enthält „Arboreszenz“ |
 
-Welcher Commit in Render tatsächlich bereitgestellt ist, zeigt nur das
-Render-Dashboard, das von der Prüfumgebung aus nicht lesbar war. Aus dem
-Dateinamen der Oberfläche und dem beobachteten Verhalten (Zeitgrenze von 20 s,
-Kennzeichnung, Sitzungsgrenze) folgt, dass der Stand `0aebdce` oder ein
-inhaltlich gleicher läuft.
+Den bereitgestellten Commit zeigt nur das Render-Dashboard, das von der
+Prüfumgebung aus nicht lesbar ist. Der Autor nannte nach dem manuellen Deploy
+am 29. November 2026 den Commit `80ef22c`, den Zustand „Live“ und die
+Einstellung „Auto-Deploy: Off“. Dazu passt, dass die Demo nach mehreren Pushes
+unverändert blieb, bis der Deploy ausgelöst wurde, und dass die Oberfläche danach
+byte-identisch mit dem lokalen Build ist.
 
 ### 6.2 Lokale Prüfung am Endstand des Codes
 
@@ -489,8 +513,8 @@ Prüfumgebung, die Anfragen gingen direkt an die Adresse.
 
 | Prüfung | Ergebnis |
 |---|---|
-| `EXPECT_DEMO=1 node tests/browser/run-checks.cjs <Adresse>` | 129 von 129 bestanden |
-| `python3 tests/demo/api_checks.py <Adresse>` | 13 von 13 bestanden |
+| `EXPECT_DEMO=1 node tests/browser/run-checks.cjs <Adresse>` | 129 von 129 bestanden, am Stand `0aebdce` und nach dem Deploy von `80ef22c` |
+| `python3 tests/demo/api_checks.py <Adresse>` | 13 von 13 bestanden, am Stand `0aebdce` und nach dem Deploy von `80ef22c` |
 
 Abgedeckt sind: graue Kanten (K), Knotenverschieben (N), Szenario speichern und
 laden einschließlich Ansichtszustand und Fehlerfälle (S, A), PNG- und
@@ -507,9 +531,9 @@ Zeitgrenze (D). Alle Netzwerkanfragen gingen an die Adresse der Demo selbst
 - Nach mehr als 100 weiteren Sitzungen ist die älteste mit 404 „session not
   found“ verworfen, die neueste abrufbar.
 - Eine Ausfallsuche auf einer 4-fach zusammenhängenden Topologie mit 120
-  Knoten bricht nach 20,9 s mit 422 und dem Code `search_time_limit` ab. Die
+  Knoten bricht nach rund 21 s mit 422 und dem Code `search_time_limit` ab. Die
   Antwort enthält weder `status` noch `result`; die Meldung nennt die geprüften
-  Kombinationen (33) und sagt, dass es kein Ergebnis gibt. Während der Suche
+  Kombinationen (31 bis 33) und sagt, dass es kein Ergebnis gibt. Während der Suche
   antwortete `/api/health` in 0,4 bis 0,7 s, die Sitzung blieb abrufbar.
 - Eine Suche, die rechtzeitig endet, liefert dasselbe wie ohne Grenze
   (`test_search_that_finishes_in_time_is_identical_to_an_unlimited_one`,
@@ -547,8 +571,9 @@ vorliegt.
 
 - Das Windows-Programm (Punkt 4 der Übersicht): Es läuft nicht in einem Browser;
   für die Demo gilt nur, dass sie keine Drittserver anspricht (D-14).
-- Der in Render bereitgestellte Commit, die Einstellung „Auto-Deploy: Off“ und
-  die Dauer eines Kaltstarts nach Inaktivität.
+- Der in Render bereitgestellte Commit und die Einstellung „Auto-Deploy: Off“
+  (beides nur als Angabe des Autors) sowie die Dauer eines Kaltstarts nach
+  Inaktivität.
 - Lastverhalten, mehrere gleichzeitige Nutzer, andere Browser als Chromium,
   Touch-Bedienung, Zugriff aus einem zweiten Netz.
 - Der Docker-Build außerhalb von Render.

@@ -53,7 +53,7 @@ Alle Zweige liegen auf GitHub unter
 | `claude/integration-gesamtvorschlag` | Basis + alle vier Pakete + Prüfskripte der unabhängigen Prüfung | `439da19`, danach nur Dokumentation |
 | `claude/paket-5-bildexport` | Integrationsstand + Korrektur der Speichermeldung + Bildexport + Erweiterung des Fenstertests | Code `7cf4166`, danach nur Dokumentation |
 | `claude/docs-weiterentwicklung` | Stand von `claude/paket-5-bildexport` mit überarbeiteter Dokumentation | Code wie `7cf4166`; nur Dokumentation geändert |
-| `demo/weiterentwicklung` | Stand von `claude/docs-weiterentwicklung` plus Schutzgrenzen, Zeitgrenze der Ausfallsuche, Korrektur von A6, Kennzeichnung und Render-Konfiguration der Demo; nicht unverändert nach `main` übernehmen (Abschnitt 8) | Code `0aebdce` (öffentlich geprüft, Prüfbericht 6); danach `dcc131d` (Schreibweise „Arboreszenz“, reine Textänderung), sonst nur Dokumentation und Bilder. Die Demo läuft bis zu einem manuellen Deploy in Render noch mit `0aebdce`. |
+| `demo/weiterentwicklung` | Stand von `claude/docs-weiterentwicklung` plus Schutzgrenzen, Zeitgrenze der Ausfallsuche, Korrektur von A6, Kennzeichnung und Render-Konfiguration der Demo; nicht unverändert nach `main` übernehmen (Abschnitt 8) | Code `dcc131d` (`0aebdce` plus Schreibweise „Arboreszenz“, reine Textänderung), danach nur Dokumentation und Bilder. Bereitgestellt ist `80ef22c` (manueller Deploy am 29. November 2026, öffentlich geprüft, Prüfbericht 6). |
 | `claude/gallant-fermat-h4hdmg` | Sitzungszweig: Integrationsstand per Merge; zusätzlich aus der ersten Sitzung das frühere Änderungsprotokoll mit seinen Bildschirmfotos und das frühere Prüfskript `tests/browser/interaction-checks.cjs` | Anwendung und Tests wie Integrationszweig; der Unterschied besteht nur aus den genannten Dateien |
 
 Die vollständigen Commit-Kennungen und alle Testzahlen stehen im
@@ -205,16 +205,20 @@ Gesamtvorschlag genügt `origin/claude/integration-gesamtvorschlag`.
 
 Das Testpaket `FailoverRoutingVisualizer.exe` liegt als Artefakt bei GitHub; es
 gibt kein Release und kein Installationsprogramm. Für den Download ist eine
-Anmeldung bei GitHub nötig. Zwei Programmdateien stammen aus vollständig
+Anmeldung bei GitHub nötig. Drei Programmdateien stammen aus vollständig
 erfolgreichen Läufen:
 
-- Mit Bildexport (alle vier Pakete und Paket 5): [Windows-App Nr. 8](https://github.com/sammo3332/routing-simulator-hci-concept/actions/runs/45839046074), Commit `7cf4166`, 26. November 2026, von Hand ausgelöst. Artefakt [`FailoverRoutingVisualizer-windows`](https://github.com/sammo3332/routing-simulator-hci-concept/actions/runs/45839046074/artifacts/15126998436) (ZIP, rund 20 MB); GitHub löscht es am 24. Februar 2027.
+- Aktuell, mit Bildexport und korrigierter Schreibweise: [Windows-App Nr. 9](https://github.com/sammo3332/routing-simulator-hci-concept/actions/runs/46323156994), Stand `8160868` des Zweigs `demo/weiterentwicklung`, 29. November 2026, von Hand ausgelöst. Artefakt [`FailoverRoutingVisualizer-windows`](https://github.com/sammo3332/routing-simulator-hci-concept/actions/runs/46323156994/artifacts/15334657200) (ZIP, rund 20 MB); GitHub löscht es am 27. Februar 2027.
+- Mit Bildexport, frühere Schreibweise (alle vier Pakete und Paket 5): [Windows-App Nr. 8](https://github.com/sammo3332/routing-simulator-hci-concept/actions/runs/45839046074), Commit `7cf4166`, 26. November 2026. Artefakt [`FailoverRoutingVisualizer-windows`](https://github.com/sammo3332/routing-simulator-hci-concept/actions/runs/45839046074/artifacts/15126998436) (ZIP, rund 20 MB); GitHub löscht es am 24. Februar 2027.
 - Ohne Bildexport (Pakete 1 bis 4): [Windows-App Nr. 6](https://github.com/sammo3332/routing-simulator-hci-concept/actions/runs/45723785015), Commit `439da19`. Artefakt [`FailoverRoutingVisualizer-windows`](https://github.com/sammo3332/routing-simulator-hci-concept/actions/runs/45723785015/artifacts/15073317724) (ZIP, rund 20 MB); GitHub löscht es am 23. Februar 2027. Eine Programmdatei nur mit Paket 4 liegt im [Lauf Nr. 5](https://github.com/sammo3332/routing-simulator-hci-concept/actions/runs/45723755291) (Commit `095a242`).
 
 Prüfsummen, Werkzeugversionen und Ergebnisse stehen im
-[Prüfbericht](PRUEFBERICHT.md), Abschnitt 4. Das Testpaket stammt vom Stand
-`7cf4166`: Es zeigt in der Oberfläche noch die alte Schreibweise „Aboreszenz“
-und enthält die Korrekturen und Grenzen der Demo nicht. Gestartet wird per
+[Prüfbericht](PRUEFBERICHT.md), Abschnitt 4. Das aktuelle Paket enthält die
+korrigierte Schreibweise und die Korrektur A6 des Demo-Zweigs (die Grenzen der
+Demo sind im Programm nicht aktiv); die früheren Pakete zeigen in der
+Oberfläche noch die frühere, fehlerhafte Schreibweise. Von Hand ausprobiert
+wurde bisher nur ein früheres Paket (4.3), das aktuelle ist auf GitHub gebaut
+und automatisch geprüft (4.9). Gestartet wird per
 Doppelklick; bei der SmartScreen-Warnung führen „Weitere Informationen“ und
 „Trotzdem ausführen“ weiter, denn die Datei ist nicht signiert.
 Voraussetzungen, Aufrufoptionen und die Buildanleitung stehen in

@@ -103,8 +103,10 @@ gehört nicht dazu ([WINDOWS_APP.md](WINDOWS_APP.md)).
 
 Aktualisiert wird die Demo nur über Manual Deploy › Deploy latest commit im
 Render-Dashboard. Nach einer Codeänderung auf dem Zweig läuft deshalb noch der
-alte Stand, bis ein Deploy ausgelöst wird. Dass Auto-Deploy auf Off steht,
-lässt sich von außen nicht prüfen; die Einstellung steht im Dashboard.
+alte Stand, bis ein Deploy ausgelöst wird. Auto-Deploy steht laut Dashboard auf
+Off (Angabe des Autors vom 29. November 2026; von außen lässt sich das nicht
+prüfen, die Demo blieb aber nach mehreren Pushes unverändert). Zuletzt wurde am
+29. November 2026 der Commit `80ef22c` bereitgestellt.
 
 ### Grenzen der Demo
 
