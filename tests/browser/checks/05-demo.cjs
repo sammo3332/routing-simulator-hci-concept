@@ -11,6 +11,7 @@ const path = require("node:path");
 const EXPECT_DEMO = process.env.EXPECT_DEMO === "1";
 const MAX_NODES = Number(process.env.DEMO_MAX_NODES || 300);
 const MAX_UPLOAD_BYTES = Number(process.env.DEMO_MAX_UPLOAD_BYTES || 1024 * 1024);
+const SEARCH_LIMIT_SECONDS = Number(process.env.DEMO_MAX_SEARCH_SECONDS || 20);
 
 module.exports = {
   name: EXPECT_DEMO ? "Demo: Kennzeichnung und Grenzen" : "Demo-Kennzeichnung fehlt im regulären Build",
@@ -90,6 +91,42 @@ module.exports = {
     const shownNodes = await page.locator("[data-graph-node-id]").count();
     check("D-9", "Nach den abgewiesenen Dateien lässt sich eine zulässige Topologie (50 Knoten) laden",
       shownNodes === 50, `${shownNodes} Knoten sichtbar`);
+
+    // Ausfallsuche: eine Suche über der Zeitgrenze liefert kein Ergebnis.
+    // Ein Ring, in dem jeder Knoten mit seinen vier nächsten Nachbarn verbunden ist,
+    // ist 4-fach kantenzusammenhängend: Bis zur Suchgrenze 3 gibt es keinen kritischen
+    // Ausfall, die Suche läuft also bis zur Zeitgrenze.
+    const ringNodes = Array.from({ length: 120 }, (_, id) => ({ id, name: `R${id}`, pos: [id % 12, Math.floor(id / 12)] }));
+    const ringEdges = ringNodes.flatMap((_, id) => [1, 2].map(step => ({ source: id, target: (id + step) % 120, dist: 1 })));
+    const ringFile = path.join(path.dirname(bigFile), "ring-4.json");
+    fs.writeFileSync(ringFile, JSON.stringify({ directed: false, multigraph: false, graph: { name: "ring-4" }, nodes: ringNodes, edges: ringEdges }));
+    await upload(ringFile);
+    await page.locator("select").filter({ has: page.locator("option", { hasText: "Maximal 3" }) }).selectOption("3");
+    const searchButton = page.getByRole("button", { name: "Kritische Ausfälle suchen" });
+    const started = Date.now();
+    await searchButton.click();
+    const searchAlert = page.locator('aside [role="alert"]').filter({ hasText: "abgebrochen" });
+    await searchAlert.waitFor({ timeout: (SEARCH_LIMIT_SECONDS + 40) * 1000 });
+    const seconds = (Date.now() - started) / 1000;
+    const abortText = (await searchAlert.innerText()).replace(/\s+/g, " ");
+    const asideText = (await page.locator("aside").innerText()).replace(/\s+/g, " ");
+    check("D-11", "Suche über der Zeitgrenze: Abbruchmeldung im Suchbereich, ohne Ergebnis und ohne „Keine kritische Kombination“",
+      new RegExp(`nach ${SEARCH_LIMIT_SECONDS} Sekunden abgebrochen`).test(abortText) && /Es gibt kein Ergebnis/.test(abortText)
+        && !/Keine kritische Kombination/.test(asideText) && !/Kritische Kombination mit/.test(asideText)
+        && await searchButton.isEnabled(),
+      `${seconds.toFixed(1)} s bis zur Meldung: ${abortText.slice(0, 150)}`);
+    check("D-12", "Der Abbruch kommt rechtzeitig (höchstens Zeitgrenze plus 15 Sekunden)", seconds <= SEARCH_LIMIT_SECONDS + 15, `${seconds.toFixed(1)} s`);
+    await searchAlert.scrollIntoViewIfNeeded();
+    await shot("demo_suche_abgebrochen.png", page.locator("aside"));
+
+    // Eine Suche innerhalb der Zeitgrenze liefert weiterhin ein Ergebnis.
+    await upload(FIXTURES.large);
+    await searchButton.click();
+    await page.locator('aside [role="status"]').filter({ hasText: /Kritische Kombination mit|Keine kritische Kombination/ }).waitFor({ timeout: 30000 });
+    check("D-13", "Eine Suche innerhalb der Zeitgrenze liefert wie bisher ein Ergebnis",
+      (await page.locator('aside [role="alert"]').filter({ hasText: "abgebrochen" }).count()) === 0,
+      (await page.locator('aside [role="status"]').filter({ hasText: /Kombination/ }).first().innerText()).replace(/\s+/g, " ").slice(0, 100));
+
     check("D-10", "Keine unerwarteten Konsolenfehler außer den erwarteten Abweisungen (413/422)",
       consoleErrors.every(message => /status of (413|422)|Failed to load resource/.test(message)), consoleErrors.join(" | ").slice(0, 160));
   },

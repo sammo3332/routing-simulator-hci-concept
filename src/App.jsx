@@ -414,6 +414,12 @@ export default function App() {
               </div>
             )}
 
+            {criticalSearchResult?.status === "failed" && (
+              <div role="alert" style={{ padding: "8px", borderRadius: 6, border: "1px solid rgba(255,64,64,.35)", background: "rgba(255,64,64,.08)", color: "#ff8080", fontSize: 9.5, lineHeight: 1.5 }}>
+                {criticalSearchResult.message}
+              </div>
+            )}
+
             {criticalSearchResult?.status === "not_found" && (
               <div role="status" style={{ padding: "8px", borderRadius: 6, border: "1px solid rgba(34,197,94,.30)", background: "rgba(34,197,94,.07)", color: "#9ad9ad", fontSize: 9.5, lineHeight: 1.5 }}>
                 Keine kritische Kombination mit maximal {criticalSearchResult.max_k} Ausfällen gefunden. {criticalSearchResult.tested_combinations} Kombinationen wurden geprüft.

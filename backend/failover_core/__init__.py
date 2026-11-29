@@ -15,7 +15,7 @@ from .models import (
     VisualizationState,
 )
 from .routing import compute_routing_result
-from .search import find_first_minimal_failure
+from .search import SearchTimeLimitExceeded, find_first_minimal_failure
 from .serialization import (
     ScenarioImport,
     export_scenario_json,
@@ -53,6 +53,7 @@ __all__ = [
     "ScenarioValidationError",
     "SearchConfig",
     "SearchResult",
+    "SearchTimeLimitExceeded",
     "Topology",
     "TopologyImportError",
     "VisualizationState",

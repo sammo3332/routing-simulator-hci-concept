@@ -273,7 +273,9 @@ export function useRoutingSimulator() {
       const message = requestError instanceof Error
         ? requestError.message
         : "Unbekannter Fehler";
-      setError(message);
+      // Eine gescheiterte oder abgebrochene Suche ist kein Ergebnis. Die
+      // Meldung erscheint dort, wo die Suche gestartet wurde.
+      setCriticalSearchResult({ status: "failed", message });
       addLog("alert", `FEHLER: ${message}`);
     } finally {
       setLoading(false);

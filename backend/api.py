@@ -34,7 +34,10 @@ from .failover_core.models import (
     VisualizationState,
 )
 from .failover_core.routing import compute_routing_result
-from .failover_core.search import find_first_minimal_failure
+from .failover_core.search import (
+    SearchTimeLimitExceeded,
+    find_first_minimal_failure,
+)
 from .failover_core.serialization import (
     _routing_snapshot_to_dict,
     import_scenario_json,
@@ -122,6 +125,17 @@ def _too_large_topology_detail(nodes: int, edges: int, limits: ImportLimits) -> 
     return (
         f"Die Topologie hat {nodes} Knoten und {edges} Kanten. Diese Instanz "
         f"verarbeitet höchstens {' und '.join(parts)}."
+    )
+
+
+def _search_aborted_detail(error: SearchTimeLimitExceeded) -> str:
+    tested = f"{error.tested_combinations:,}".replace(",", ".")
+    return (
+        f"Die Suche wurde nach {error.limit_seconds:g} Sekunden abgebrochen. "
+        f"Bis dahin waren {tested} Kombinationen geprüft. Es gibt kein "
+        "Ergebnis: Es wurde keine kritische Kombination gefunden, und es ist "
+        "nicht ausgeschlossen, dass es eine gibt. Bitte eine kleinere "
+        "Suchgrenze oder eine kleinere Topologie wählen."
     )
 
 
@@ -683,6 +697,7 @@ def create_app(
     *,
     frontend_directory: Path | None = None,
     limits: ImportLimits | None = None,
+    search_time_limit_seconds: float | None = None,
 ) -> FastAPI:
     # Without arguments, a public instance is configured through the
     # environment; otherwise nothing is limited beyond the file size.
@@ -692,6 +707,11 @@ def create_app(
         else SessionStore(_environment_limit(os.environ, "FRV_MAX_SESSIONS"))
     )
     limits = limits if limits is not None else ImportLimits.from_environment()
+    search_time_limit = (
+        search_time_limit_seconds
+        if search_time_limit_seconds is not None
+        else _environment_limit(os.environ, "FRV_MAX_SEARCH_SECONDS")
+    )
     hide_from_search_engines = bool(os.environ.get("FRV_NOINDEX", "").strip())
     app = FastAPI(
         title="Failover Routing Visualization API",
@@ -892,7 +912,16 @@ def create_app(
                 session.topology,
                 session.routing,
                 request.max_k,
+                time_limit_seconds=search_time_limit,
             )
+        except SearchTimeLimitExceeded as error:
+            # An aborted search is an error and never a result: it neither
+            # found a critical combination nor ruled one out.
+            raise ScenarioImportError(
+                "search_time_limit",
+                _search_aborted_detail(error),
+                status_code=422,
+            ) from error
         except ValueError as error:
             raise HTTPException(status_code=422, detail=str(error)) from error
         return _search_response(search, request.max_k)

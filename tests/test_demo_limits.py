@@ -278,3 +278,135 @@ def test_demo_hides_itself_from_search_engines(monkeypatch):
     robots = client.get("/robots.txt")
     assert robots.status_code == 200
     assert "Disallow: /" in robots.text
+
+
+# ----------------------------------------- Zeitgrenze der Ausfallsuche
+
+
+def complete_graph_json(nodes: int) -> bytes:
+    """Fully connected, so no combination of few edges is critical."""
+    return json.dumps(
+        {
+            "directed": False,
+            "multigraph": False,
+            "graph": {"name": f"K{nodes}"},
+            "nodes": [
+                {"id": i, "name": f"K{i}", "pos": [i, i % 3]} for i in range(nodes)
+            ],
+            "edges": [
+                {"source": a, "target": b, "dist": 1.0}
+                for a in range(nodes)
+                for b in range(a + 1, nodes)
+            ],
+        }
+    ).encode()
+
+
+def fake_clock(monkeypatch, step: float = 1.0):
+    """A clock that advances by ``step`` seconds on every reading."""
+    readings = {"now": 0.0}
+
+    def monotonic() -> float:
+        readings["now"] += step
+        return readings["now"]
+
+    monkeypatch.setattr("backend.failover_core.search.monotonic", monotonic)
+
+
+@pytest.mark.parametrize(
+    "strategy", ["deterministic_shortest_path", "bonsai_greedy"]
+)
+@pytest.mark.parametrize(
+    "fixture", ["synthetic_50_nodes.json", "synthetic_50_nodes_dense.json"]
+)
+def test_search_that_finishes_in_time_is_identical_to_an_unlimited_one(
+    fixture, strategy
+):
+    from backend.failover_core import RoutingConfig, find_first_minimal_failure
+    from backend.failover_core.topology_import import import_topohub_json_bytes
+
+    topology = import_topohub_json_bytes(
+        (FIXTURES / fixture).read_bytes(), source_name=fixture
+    )
+    target = sorted(node.id for node in topology.nodes)[0]
+    config = RoutingConfig(target_node_id=target, strategy=strategy)
+    for max_k in (1, 2, 3):
+        unlimited = find_first_minimal_failure(topology, config, max_k)
+        limited = find_first_minimal_failure(
+            topology, config, max_k, time_limit_seconds=600
+        )
+        assert limited == unlimited
+
+
+def test_exhausted_search_without_limit_still_reports_not_found():
+    client = make_client()
+    session_id = upload(client, "k6.json", complete_graph_json(6)).json()["session_id"]
+    response = client.post(
+        f"/api/sessions/{session_id}/critical-failure-search", json={"max_k": 3}
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["status"] == "not_found"
+    assert body["tested_combinations"] == 15 + 105 + 455
+
+
+def test_search_over_the_time_limit_is_an_error_and_not_a_result(monkeypatch):
+    client = TestClient(
+        create_app(
+            SessionStore(), limits=ImportLimits(), search_time_limit_seconds=10
+        )
+    )
+    session_id = upload(client, "k6.json", complete_graph_json(6)).json()["session_id"]
+    fake_clock(monkeypatch)
+    response = client.post(
+        f"/api/sessions/{session_id}/critical-failure-search", json={"max_k": 3}
+    )
+    assert response.status_code == 422
+    body = response.json()
+    assert body["code"] == "search_time_limit"
+    # Nothing in the answer can be taken for a finished search.
+    assert "status" not in body and "result" not in body
+    assert "found_at_k" not in body and "tested_combinations" not in body
+    assert "nach 10 Sekunden abgebrochen" in body["detail"]
+    assert "Es gibt kein Ergebnis" in body["detail"]
+    assert "nicht ausgeschlossen" in body["detail"]
+    # The clock is read once at the start and once per combination:
+    # nine combinations were tested before the tenth reading hit the limit.
+    assert "9 Kombinationen" in body["detail"]
+
+
+def test_core_raises_with_the_number_of_tested_combinations(monkeypatch):
+    from backend.failover_core import (
+        RoutingConfig,
+        SearchTimeLimitExceeded,
+        find_first_minimal_failure,
+    )
+    from backend.failover_core.topology_import import import_topohub_json_bytes
+
+    topology = import_topohub_json_bytes(complete_graph_json(6), source_name="k6.json")
+    fake_clock(monkeypatch)
+    with pytest.raises(SearchTimeLimitExceeded) as caught:
+        find_first_minimal_failure(
+            topology, RoutingConfig(target_node_id="0"), 3, time_limit_seconds=5
+        )
+    assert caught.value.tested_combinations == 4
+    assert caught.value.limit_seconds == 5
+
+
+def test_search_time_limit_comes_from_the_environment(monkeypatch):
+    monkeypatch.setenv("FRV_MAX_SEARCH_SECONDS", "10")
+    client = TestClient(create_app())
+    session_id = upload(client, "k6.json", complete_graph_json(6)).json()["session_id"]
+    fake_clock(monkeypatch)
+    response = client.post(
+        f"/api/sessions/{session_id}/critical-failure-search", json={"max_k": 3}
+    )
+    assert response.status_code == 422
+    assert response.json()["code"] == "search_time_limit"
+
+
+@pytest.mark.parametrize("value", ["abc", "0", "-1"])
+def test_invalid_search_time_limit_fails_at_startup(monkeypatch, value):
+    monkeypatch.setenv("FRV_MAX_SEARCH_SECONDS", value)
+    with pytest.raises(ValueError, match="FRV_MAX_SEARCH_SECONDS"):
+        create_app()
