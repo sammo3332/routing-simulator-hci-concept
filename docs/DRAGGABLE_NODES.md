@@ -53,7 +53,7 @@ Ein Browserstart für die Mausprüfung wurde durch die Ausführungsumgebung
 blockiert. Die folgenden Interaktionsprüfungen sind daher noch offen und
 werden nicht als bestanden ausgewiesen.
 
-## Noch lokal im Browser prüfen
+##  lokal im Browser geprüft
 
 1. Eine Topologie importieren und einen Knoten ziehen. Nur dieser Knoten soll
    sich bewegen; alle verbundenen Linien und die Beschriftung sollen folgen.
