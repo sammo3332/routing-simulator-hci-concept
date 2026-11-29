@@ -10,22 +10,24 @@ ist nicht in `main` enthalten. Es ist auch nicht Teil der Browser-Demo
 ## Testpaket
 
 Bereit steht ein Testpaket, kein Release. Es stammt aus dem Workflow-Lauf
-[Windows-App Nr. 8](https://github.com/sammo3332/routing-simulator-hci-concept/actions/runs/45839046074)
-am Code-Stand `7cf4166` des Zweigs `claude/paket-5-bildexport` (mit Szenarien
-und Bildexport). Es enthält deshalb die Änderungen des Demo-Zweigs nicht, auch
-nicht die Korrektur der Schreibweise „Arboreszenz“: In Legende und Bildkopf
-steht dort noch die frühere, fehlerhafte Schreibweise dieses Wortes.
+[Windows-App Nr. 9](https://github.com/sammo3332/routing-simulator-hci-concept/actions/runs/46323156994)
+am Stand `8160868` des Zweigs `demo/weiterentwicklung` (mit Szenarien und
+Bildexport). Es enthält die korrigierte Schreibweise „Arboreszenz“ und die
+Code-Änderungen des Demo-Zweigs; deren Grenzen (Dateigröße, Sitzungen,
+Zeitgrenze der Suche) sind nur mit Umgebungsvariablen aktiv, die das Programm
+nicht setzt. Frühere Pakete, etwa aus Lauf Nr. 8 (`7cf4166`), zeigen in Legende
+und Bildkopf noch die frühere, fehlerhafte Schreibweise dieses Wortes.
 
 Das Testpaket ist das Artefakt
-[`FailoverRoutingVisualizer-windows`](https://github.com/sammo3332/routing-simulator-hci-concept/actions/runs/45839046074/artifacts/15126998436)
+[`FailoverRoutingVisualizer-windows`](https://github.com/sammo3332/routing-simulator-hci-concept/actions/runs/46323156994/artifacts/15334657200)
 (ZIP, rund 20 MB) auf der Seite des Laufs unter „Artifacts“. Dafür ist eine
-Anmeldung bei GitHub nötig, und GitHub löscht das Artefakt am 24. Februar 2027.
+Anmeldung bei GitHub nötig, und GitHub löscht das Artefakt am 27. Februar 2027.
 Es enthält die Programmdatei, ihre SHA-256-Prüfsumme, das Ergebnis des
 Selbsttests und die Liste der installierten Paketversionen. SHA-256 der
 Programmdatei:
 
 ```text
-3DF15124A54865705C50DFDE1FC9342F39BA7A70B78C0E367BE64E79F456BBD1
+97CC4E3B398B081813CAFAB460B378BCCAE2E8871FD1B64DCD486C57D02D6169
 ```
 
 ## Starten und Beenden

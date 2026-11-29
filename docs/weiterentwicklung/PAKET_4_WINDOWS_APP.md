@@ -122,12 +122,14 @@ lokalen Port (siehe Grenzen und [Prüfbericht](PRUEFBERICHT.md), Abschnitt 5).
 
 ## Verhältnis zur Demo
 
-Das Testpaket stammt vom Stand `7cf4166` (Lauf Nr. 8, [Prüfbericht](PRUEFBERICHT.md),
-4.8). Es zeigt in der Legende noch die frühere, falsche Schreibweise des Wortes
-Arboreszenz und enthält die Korrekturen des Demo-Zweigs nicht, etwa die
-Abweisung ungültiger Zahlen mit 422 (A6). Die Grenzen der Demo (Dateigröße,
-Knoten, Kanten, Sitzungen, Zeitgrenze der Ausfallsuche) gelten für das
-Windows-Programm nicht.
+Das aktuelle Testpaket stammt vom Demo-Zweig (Lauf Nr. 9, Stand `8160868`,
+[Prüfbericht](PRUEFBERICHT.md), 4.9). Es enthält die korrigierte Schreibweise des
+Wortes Arboreszenz und die Korrekturen des Demo-Zweigs, etwa die Abweisung
+ungültiger Zahlen mit 422 (A6). Die Grenzen der Demo (Dateigröße, Knoten, Kanten,
+Sitzungen, Zeitgrenze der Ausfallsuche) gelten für das Windows-Programm nicht,
+weil es die dafür nötigen Einstellungen nicht setzt. Frühere Pakete (zum Beispiel
+Lauf Nr. 8, `7cf4166`) zeigen in der Legende noch die frühere, falsche
+Schreibweise.
 
 ## Grenzen
 

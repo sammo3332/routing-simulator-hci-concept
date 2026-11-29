@@ -33,7 +33,7 @@ Die Weiterentwicklung liegt auf
 Aus diesem Zweig baut Render die öffentliche Demo
 [routing-simulator-weiterentwicklung.onrender.com](https://routing-simulator-weiterentwicklung.onrender.com/)
 im kostenlosen Tarif, ein eigener Dienst, der von Hand aktualisiert wird
-(Auto-Deploy soll ausgeschaltet sein). Die Demo ist als „Weiterentwicklung nach
+(Auto-Deploy ist ausgeschaltet). Die Demo ist als „Weiterentwicklung nach
 der Abgabe“ gekennzeichnet und enthält alle Neuerungen außer dem
 Windows-Programm; geprüft wurde sie am 29. November 2026
 ([Prüfbericht](docs/weiterentwicklung/PRUEFBERICHT.md), Abschnitt 6). Die
@@ -158,22 +158,27 @@ eignen sich `bonsai_routing_failure.json` und `synthetic_50_nodes.json` aus
 Für Windows gibt es ein ungesigniertes Testpaket, kein Release:
 
 - Programmdatei `FailoverRoutingVisualizer.exe` aus dem Workflow-Lauf
-  [Windows-App Nr. 8](https://github.com/sammo3332/routing-simulator-hci-concept/actions/runs/45839046074)
-  am Code-Stand `7cf4166`.
+  [Windows-App Nr. 9](https://github.com/sammo3332/routing-simulator-hci-concept/actions/runs/46323156994)
+  am Stand `8160868` des Zweigs `demo/weiterentwicklung`.
 - Download als Artefakt
-  [`FailoverRoutingVisualizer-windows`](https://github.com/sammo3332/routing-simulator-hci-concept/actions/runs/45839046074/artifacts/15126998436)
+  [`FailoverRoutingVisualizer-windows`](https://github.com/sammo3332/routing-simulator-hci-concept/actions/runs/46323156994/artifacts/15334657200)
   (ZIP, rund 20 MB) auf der Seite des Laufs unter „Artifacts“. Dafür ist eine
-  Anmeldung bei GitHub nötig. GitHub löscht das Artefakt am 24. Februar 2027.
+  Anmeldung bei GitHub nötig. GitHub löscht das Artefakt am 27. Februar 2027.
 - Nicht signiert: Beim ersten Start kann Windows SmartScreen warnen; über
   „Weitere Informationen“ → „Trotzdem ausführen“ startet das Programm. Es gibt
   kein Installationsprogramm.
 - SHA-256 der Programmdatei:
-  `3DF15124A54865705C50DFDE1FC9342F39BA7A70B78C0E367BE64E79F456BBD1`
+  `97CC4E3B398B081813CAFAB460B378BCCAE2E8871FD1B64DCD486C57D02D6169`
 
-Das Testpaket schreibt „Arboreszenz“ in der Oberfläche noch ohne das „r“ nach
-dem „A“ und enthält die späteren Änderungen des Demo-Zweigs nicht. Start,
-Voraussetzungen und Buildanleitung stehen in der
-[Windows-Anleitung](docs/WINDOWS_APP.md).
+Das Paket enthält die korrigierte Schreibweise „Arboreszenz“ und die
+Code-Änderungen des Demo-Zweigs, deren Grenzen das Programm nicht aktiviert.
+Gebaut und automatisch geprüft ist es auf GitHub (Selbsttest, Fenstertest,
+Prüfung ohne Internetzugang; [Prüfbericht](docs/weiterentwicklung/PRUEFBERICHT.md),
+Abschnitt 4.9). Von Hand ausprobiert wurde bisher nur ein früheres Paket, das
+nicht genauer festgehalten ist (Abschnitt 4.3). Die früheren Pakete zeigen noch
+die frühere Schreibweise; das aus Lauf Nr. 8 (`7cf4166`) bleibt bis zum
+24. Februar 2027 abrufbar. Start, Voraussetzungen und Buildanleitung stehen in
+der [Windows-Anleitung](docs/WINDOWS_APP.md).
 
 ### Container
 
