@@ -15,11 +15,18 @@ Bonsai-Prinzip gegenüber.
 | Bachelorarbeit | Referenzzweige [`claude/referenz-bachelorarbeit-ed3b68c`](https://github.com/sammo3332/routing-simulator-hci-concept/tree/claude/referenz-bachelorarbeit-ed3b68c) und [`claude/referenz-vor-weiterentwicklung-99c2962`](https://github.com/sammo3332/routing-simulator-hci-concept/tree/claude/referenz-vor-weiterentwicklung-99c2962) | `ed3b68c` ist der technische Referenzstand der Arbeit, `99c2962` der letzte Stand vor der Weiterentwicklung |
 | `main` | [`main`](https://github.com/sammo3332/routing-simulator-hci-concept/tree/main) (`ba4c99a`) | Stand `99c2962` und zusätzlich das Verschieben einzelner Knoten |
 | Webanwendung | [routing-simulator-hci-concept.onrender.com](https://routing-simulator-hci-concept.onrender.com/), von Render aus `main` gebaut | Umfang von `main`: Knotenverschieben ja, die übrigen Neuerungen nicht (geprüft am 26. November 2026) |
-| Weiterentwicklung | [`claude/paket-5-bildexport`](https://github.com/sammo3332/routing-simulator-hci-concept/tree/claude/paket-5-bildexport), Code-Stand `7cf4166` | alle unten genannten Neuerungen |
+| Weiterentwicklung | [`claude/paket-5-bildexport`](https://github.com/sammo3332/routing-simulator-hci-concept/tree/claude/paket-5-bildexport), Code-Stand `7cf4166` | alle unten genannten Neuerungen, ohne die Schutzgrenzen der Demo |
+| Öffentliche Demo | [routing-simulator-weiterentwicklung.onrender.com](https://routing-simulator-weiterentwicklung.onrender.com/), von Render aus [`demo/weiterentwicklung`](https://github.com/sammo3332/routing-simulator-hci-concept/tree/demo/weiterentwicklung) gebaut, kostenloser Tarif, nur manuell aktualisiert | alle Neuerungen außer dem Windows-Programm, mit Kennzeichnung „Weiterentwicklung nach der Abgabe“ und Schutzgrenzen (geprüft am 29. November 2026, [Prüfbericht](docs/weiterentwicklung/PRUEFBERICHT.md), Abschnitt 6) |
 
 Bis auf das Knotenverschieben sind die Neuerungen noch nicht in `main`
-übernommen und deshalb auch nicht online verfügbar. Ausprobieren lassen sie
-sich lokal oder mit dem [Windows-Testpaket](#windows-testpaket).
+übernommen und deshalb auch nicht in der Webanwendung aus `main` enthalten.
+Ausprobieren lassen sie sich in der
+[öffentlichen Demo](https://routing-simulator-weiterentwicklung.onrender.com/),
+lokal oder mit dem [Windows-Testpaket](#windows-testpaket); nur das Testpaket
+enthält das Windows-Programm. Die Demo ist ein eigener Render-Dienst; die
+Webanwendung aus `main` und die Referenzstände der Arbeit sind davon
+unberührt. Einzelheiten zu Grenzen und Einrichtung der Demo:
+[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Funktionen
 
@@ -41,11 +48,11 @@ Nach der Bachelorarbeit hinzugekommen:
 
 | Funktion | Was sie leistet | Enthalten in |
 |---|---|---|
-| Knoten verschieben | Einzelne Knoten lassen sich mit der Maus ziehen; „Knotenpositionen zurücksetzen“ stellt die berechnete Anordnung wieder her. | `main` und Webanwendung; auf dem Entwicklungszweig zusätzlich stabilisiert |
-| Besser sichtbare graue Kanten | Kanten ohne Route sind deckend gezeichnet und in der Legende als „Kante ohne Route“ erklärt. | Entwicklungszweig |
-| Szenarien speichern und laden | „Szenario speichern“ lädt Topologie, Zielknoten, Verfahren, Metrik und Ausfälle als JSON-Datei herunter. Die aktuelle Einstellung zur Namensanzeige und manuell verschobene Knotenpositionen werden ebenfalls mitgespeichert. „Szenario laden“ stellt diesen Zustand wieder her und berechnet alle Ergebnisse neu. | Entwicklungszweig |
-| Windows-Programm | `FailoverRoutingVisualizer.exe` startet die vorhandene Oberfläche und den Python-Kern in einem eigenen Fenster. Python, Node.js und eine Internetverbindung sind nicht nötig. | Entwicklungszweig, [Testpaket](#windows-testpaket) |
-| Graphexport als PNG und SVG | „PNG“ und „SVG“ in der Werkzeugleiste laden ein Bild der gesamten Topologie im aktuellen Zustand herunter, mit Kopfzeile und Legende und unabhängig vom Zoom. | Entwicklungszweig |
+| Knoten verschieben | Einzelne Knoten lassen sich mit der Maus ziehen; „Knotenpositionen zurücksetzen“ stellt die berechnete Anordnung wieder her. | `main` und Webanwendung; auf dem Entwicklungszweig und in der Demo zusätzlich stabilisiert |
+| Besser sichtbare graue Kanten | Kanten ohne Route sind deckend gezeichnet und in der Legende als „Kante ohne Route“ erklärt. | Entwicklungszweig und Demo |
+| Szenarien speichern und laden | „Szenario speichern“ lädt Topologie, Zielknoten, Verfahren, Metrik und Ausfälle als JSON-Datei herunter. Die aktuelle Einstellung zur Namensanzeige und manuell verschobene Knotenpositionen werden ebenfalls mitgespeichert. „Szenario laden“ stellt diesen Zustand wieder her und berechnet alle Ergebnisse neu. | Entwicklungszweig und Demo |
+| Windows-Programm | `FailoverRoutingVisualizer.exe` startet die vorhandene Oberfläche und den Python-Kern in einem eigenen Fenster. Python, Node.js und eine Internetverbindung sind nicht nötig. | Entwicklungszweig, [Testpaket](#windows-testpaket); nicht in der Demo |
+| Graphexport als PNG und SVG | „PNG“ und „SVG“ in der Werkzeugleiste laden ein Bild der gesamten Topologie im aktuellen Zustand herunter, mit Kopfzeile und Legende und unabhängig vom Zoom. | Entwicklungszweig und Demo |
 
 Die Anwendung entwickelt keine neue Routingheuristik. Sie verwendet bewusst
 deterministische Referenzverfahren, um Zustandsänderungen reproduzierbar

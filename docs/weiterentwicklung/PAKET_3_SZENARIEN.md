@@ -252,11 +252,13 @@ Routen“ gesetzt.
 - Die Rechenzeit wächst mit der Größe der Topologie deutlich. Eine gültige
   Datei mit 2500 Knoten brauchte im Prüflauf rund 40 Sekunden. Die Grenze von
   10 MiB begrenzt die Dateigröße, nicht die Rechenzeit. Das gilt ebenso für
-  den bestehenden Topologieimport.
+  den bestehenden Topologieimport. Auf `demo/weiterentwicklung` begrenzen
+  Einstellungen Dateigröße, Knoten und Kanten (Demo: 1 MiB, 300, 1000).
 - Sehr große Kantengewichte (um 1e308) können beim Summieren überlaufen. Ein
   solches Szenario wird abgewiesen.
 - Sitzungen werden wie bisher nie aus dem Arbeitsspeicher entfernt; jedes
-  Laden legt eine weitere an.
+  Laden legt eine weitere an. Auf `demo/weiterentwicklung` lässt sich die Zahl
+  per Einstellung begrenzen (Demo: 100, siehe `docs/DEPLOYMENT.md`).
 - `ARCHITECTURE.md` und `REQUIREMENTS.md` beschreiben die neuen Schnittstellen
   in einem eigenen Abschnitt „Ergänzungen nach der Bachelorarbeit“ (ergänzt
   auf `claude/docs-weiterentwicklung`); ihre übrigen Teile beschreiben weiter

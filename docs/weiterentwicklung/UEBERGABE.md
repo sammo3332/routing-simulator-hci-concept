@@ -15,13 +15,25 @@ lässt, was geprüft ist) steht in
 dem Zweig `claude/docs-weiterentwicklung` an den Stand von Paket 5 angepasst.
 Der Code entspricht dort unverändert `7cf4166`.
 
+**Ergänzt am 29. November 2026 (öffentliche Demo):** Die Weiterentwicklung ist
+ohne Anmeldung im Browser ausprobierbar unter
+https://routing-simulator-weiterentwicklung.onrender.com/ (eigener Render-Dienst,
+kostenloser Tarif, Zweig `demo/weiterentwicklung`, gekennzeichnet als
+„Weiterentwicklung nach der Abgabe“). Der Zweig enthält zusätzlich Schutzgrenzen
+(Dateigröße, Topologiegröße, Sitzungen, Zeitgrenze der Ausfallsuche) und die
+Korrektur von A6. Einzelheiten: [DEPLOYMENT.md](../DEPLOYMENT.md) und
+[Prüfbericht](PRUEFBERICHT.md), Abschnitt 6. Nur die Demo-Zweig-Dateien
+`Dockerfile` und `render.yaml` sind auf die Demo zugeschnitten; der Zweig darf
+deshalb nicht unverändert nach `main` übernommen werden (siehe Abschnitt 8).
+
 **Ergänzt am 26. November 2026 (Paket 5):** Bildexport als SVG und PNG und
 Korrektur der Speichermeldung nach „Szenario speichern“. Beides liegt auf dem
 Zweig `claude/paket-5-bildexport` (Abschnitte 1, 2 und 5). Die Zweige und
 Aussagen zu den Paketen 1 bis 4 gelten unverändert.
 
-`main`, das Deployment und die Referenzstände der Bachelorarbeit sind
-unverändert. Nichts wurde nach `main` übernommen. Die Evaluationsergebnisse
+`main`, das Deployment der bestehenden Webanwendung und die Referenzstände der
+Bachelorarbeit sind unverändert; die Demo ist ein zusätzlicher, getrennter
+Dienst. Nichts wurde nach `main` übernommen. Die Evaluationsergebnisse
 der Arbeit beziehen sich weiterhin auf den damals untersuchten Stand; keines
 der Pakete wurde mit Nutzenden geprüft.
 
@@ -44,6 +56,7 @@ Alle Zweige liegen auf GitHub unter
 | `claude/integration-gesamtvorschlag` | Basis + alle vier Pakete + Prüfskripte der unabhängigen Prüfung | `439da19`, danach nur Dokumentation |
 | `claude/paket-5-bildexport` | Integrationsstand + Korrektur der Speichermeldung + Bildexport + Erweiterung des Fenstertests | Code `7cf4166`, danach nur Dokumentation |
 | `claude/docs-weiterentwicklung` | Stand von `claude/paket-5-bildexport` mit überarbeiteter Dokumentation | Code wie `7cf4166`; nur Dokumentation geändert |
+| `demo/weiterentwicklung` | Stand von `claude/docs-weiterentwicklung` plus Schutzgrenzen, Zeitgrenze der Ausfallsuche, Korrektur von A6, Kennzeichnung und Render-Konfiguration der Demo | Code `0aebdce`; Prüfbericht, Abschnitt 6 |
 | `claude/gallant-fermat-h4hdmg` | Sitzungszweig: Integrationsstand per Merge; zusätzlich aus der ersten Sitzung das frühere Änderungsprotokoll mit seinen Bildschirmfotos und das frühere Prüfskript `tests/browser/interaction-checks.cjs` | Anwendung und Tests wie Integrationszweig; der Unterschied besteht nur aus den genannten Dateien |
 
 Die vollständigen Commit-Kennungen und alle Testzahlen stehen im
@@ -101,7 +114,7 @@ werden.
 | Commits | `8b883fc` API · `a0496c0` Oberfläche · `3d3ce76` Korrekturen aus der unabhängigen Prüfung · `aa84a79`, `f17fb2e` Dokumentation · `45873d9`, `4e21d7d` Ansichtszustand (optional) |
 | Abhängigkeiten | Basis; kein anderes Paket. Der Ansichtszustand nutzt das Knotenverschieben aus `main`, nicht Paket 2. |
 | Ausgeführte Tests | vollständig: 31 Frontend-Tests, 96 Backend-Tests, 37 von 37 Browserprüfungen · ohne Ansichtszustand: 30, 89, 28 von 28 · jeweils Lint und Build · vollständiger Ablauf mit neu gestartetem Backend für beide Verfahren |
-| Offene Punkte | Rechenzeit sehr großer Topologien ist nicht begrenzt; nicht endliche Zahlen im Rumpf einer Anfrage führen zu Serverfehler 500; nur Formatversion 1.0; nicht auf zwei verschiedenen Rechnern geprüft. Die neuen Schnittstellen stehen inzwischen in `ARCHITECTURE.md` und `REQUIREMENTS.md` (Zweig `claude/docs-weiterentwicklung`). |
+| Offene Punkte | Rechenzeit sehr großer Topologien ist nicht begrenzt; nicht endliche Zahlen im Rumpf einer Anfrage führen zu Serverfehler 500 (auf `demo/weiterentwicklung` behoben); nur Formatversion 1.0; nicht auf zwei verschiedenen Rechnern geprüft. Die neuen Schnittstellen stehen inzwischen in `ARCHITECTURE.md` und `REQUIREMENTS.md` (Zweig `claude/docs-weiterentwicklung`). |
 | Dokument | [PAKET_3_SZENARIEN.md](PAKET_3_SZENARIEN.md) |
 
 ### Paket 4: Windows-App
@@ -357,7 +370,8 @@ Playwright-Installation.
 ## 8. Offene Entscheidungen
 
 1. Welche Pakete werden übernommen (jetzt einschließlich Paket 5), und wann
-   nach `main`? Bis dahin bleibt das Deployment auf dem Stand von `main`.
+   nach `main`? Bis dahin bleibt das Deployment auf dem Stand von `main`; die
+   Weiterentwicklung zeigt unabhängig davon die Demo.
 2. Paket 2: mit oder ohne die sichtbar geänderten Pfeilspitzen?
 3. Paket 3: mit oder ohne Ansichtszustand?
 4. Paket 5 (Bildexport und Meldungskorrektur): übernehmen? Der Bildexport
@@ -385,6 +399,13 @@ Playwright-Installation.
 9. Sollen die offenen Befunde der unabhängigen Prüfung behoben werden
    (Prüfbericht, Abschnitt 5: A2b, A6, A7, A7b, A11, A12, A13, B11, B12, B14,
    B16)? Paket 5 hat A2b, A6, A7, A7b und B12 auftragsgemäß nicht bearbeitet.
+   Auf `demo/weiterentwicklung` ist A6 behoben, A2b und B16 sind für die Demo
+   gemildert (Prüfbericht 6.4); in den Paketzweigen bleiben sie offen.
 10. Aus der ersten Sitzung weiterhin offen: weißer Seitenrand von 8 Pixeln
     mit 16 Pixeln Überlauf (A11).
 11. Soll der Zweig `claude/pushtest-probe` gelöscht werden (Abschnitt 1)?
+12. Demo: Wie lange soll sie laufen, und wer aktualisiert sie (**Manual Deploy**
+    in Render)? Soll die Korrektur von A6 (`405c718`) einzeln in die Pakete oder
+    nach `main` übernommen werden? `Dockerfile` und `render.yaml` des Demo-Zweigs
+    gehören nicht nach `main`: Das `Dockerfile` setzt die Kennzeichnung und die
+    Grenzen der Demo, `render.yaml` nennt den Demo-Dienst.

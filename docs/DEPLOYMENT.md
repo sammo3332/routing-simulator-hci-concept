@@ -97,6 +97,7 @@ und Studien im Sinne der Arbeit.
 | | Studiendienst | Demo der Weiterentwicklung |
 |---|---|---|
 | Render-Dienst | `routing-simulator-hci-concept` | `routing-simulator-weiterentwicklung` |
+| Adresse | [routing-simulator-hci-concept.onrender.com](https://routing-simulator-hci-concept.onrender.com/) | [routing-simulator-weiterentwicklung.onrender.com](https://routing-simulator-weiterentwicklung.onrender.com/) |
 | Git-Zweig | `main` | `demo/weiterentwicklung` |
 | Deployment | nach jedem Commit | nur über „Manual Deploy“ |
 | Oberfläche | unverändert | dauerhafter Hinweis „Weiterentwicklung nach der Abgabe“ |
@@ -135,6 +136,15 @@ rechnete der Kern für 300 Knoten und 900 Kanten 0,14 s (kürzester Pfad) und
 0,35 s (Bonsai-Zerlegung); die kostenlose Render-Instanz ist deutlich
 langsamer.
 
+### Hinweis zur Übernahme nach `main`
+
+`Dockerfile` und `render.yaml` dieses Zweigs sind auf die Demo zugeschnitten:
+Das `Dockerfile` baut mit der Kennzeichnung und setzt die Grenzen, `render.yaml`
+nennt den Demo-Dienst. Der Zweig darf deshalb nicht unverändert nach `main`
+übernommen werden, sonst würde der Studiendienst bei seinem nächsten Deployment
+zur Demo. Übernommen werden könnten die Code-Änderungen (Schutzgrenzen,
+Zeitgrenze, Korrektur von A6), die ohne Einstellungen nichts begrenzen.
+
 ### Was die Demo nicht schützt
 
 - Der Rechenaufwand anderer Anfragen ist nur durch die Größengrenzen
@@ -166,6 +176,22 @@ Der bestehende Dienst wird dabei nicht verändert.
 5. Unter **Settings › Auto-Deploy** die Option **Off** wählen. Spätere
    Aktualisierungen laufen über **Manual Deploy › Deploy latest commit**.
 
-Falls der Name `routing-simulator-weiterentwicklung` schon vergeben ist, hängt
-Render der Adresse eine Zeichenfolge an; maßgeblich ist die in Render
-angezeigte Adresse.
+Der Dienst wurde am 29. November 2026 so eingerichtet (Tarif Free); der Name
+war frei, die Adresse lautet wie in der Tabelle oben. Dass **Auto-Deploy** auf
+**Off** steht, lässt sich von außen nicht prüfen; es steht in den Einstellungen
+des Dienstes.
+
+### Prüfung der Demo
+
+Beide Skripte laufen gegen die öffentliche Adresse und gehören nicht zu
+`pytest` oder zur CI. Sie legen Sitzungen an (das zweite über 100) und warten je
+einmal rund 20 Sekunden auf den Abbruch einer Ausfallsuche.
+
+```bash
+EXPECT_DEMO=1 node tests/browser/run-checks.cjs https://routing-simulator-weiterentwicklung.onrender.com/
+python3 tests/demo/api_checks.py https://routing-simulator-weiterentwicklung.onrender.com
+```
+
+Am 29. November 2026 bestanden 129 von 129 Browserprüfungen und 13 von 13
+Prüfungen der Schutzgrenzen. Einzelheiten und Grenzen dieser Prüfung stehen im
+[Prüfbericht](weiterentwicklung/PRUEFBERICHT.md), Abschnitt 6.

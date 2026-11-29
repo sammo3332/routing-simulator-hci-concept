@@ -1,6 +1,7 @@
 # Prüfbericht zum integrierten Stand
 
-Stand: 26. November 2026 (ergänzt um Paket 5)
+Stand: 26. November 2026 (ergänzt um Paket 5); Abschnitt 6 ergänzt am
+29. November 2026 (öffentliche Demo)
 
 Dieser Bericht ordnet alle genannten Testzahlen einem genauen Commit und
 einem ausführbaren Skript zu und hält fest, was die unabhängige Prüfung
@@ -363,7 +364,9 @@ automatisiert belegt (4.3). Einzelheiten und Werte stehen in
 
 Stand der Befunde nach Paket 5: unverändert. Paket 5 (Bildexport,
 Meldungskorrektur) hat A2b, A6, A7, A7b und B12 auftragsgemäß nicht bearbeitet;
-sie sind weiterhin offen. Der Bildexport wurde nicht von einem eigenen
+sie waren weiterhin offen. Auf dem Zweig `demo/weiterentwicklung` sind A6
+behoben sowie A2b und B16 für die Demo gemildert (Abschnitt 6.4); in den
+Paketzweigen und in `main` gilt der Stand dieser Tabellen weiter. Der Bildexport wurde nicht von einem eigenen
 Prüflauf untersucht; seine Gegenproben stehen in
 [PAKET_5_BILDEXPORT.md](PAKET_5_BILDEXPORT.md).
 
@@ -385,11 +388,11 @@ Abschnitt 5.3 stammen aus dem Lesen des Codes.
 |---|---|---|---|---|---|
 | A1 | Eine verspätete Antwort ersetzte ein inzwischen geladenes Szenario; die Anzeige „Geladenes Szenario“ blieb stehen, und „Szenario speichern“ schrieb die falsche Topologie. | größer | 3 | **behoben** in `3d3ce76` | `tests/review/p3_race.cjs` (Zeilen R1), Browserprüfung S-19b |
 | A2 | Das Laden eines Szenarios blockierte den gesamten Server. | größer | 3 | **behoben** in `3d3ce76`: Prüfung und Neuberechnung laufen außerhalb der Ereignisschleife | während eines Ladevorgangs von 3,4 s antwortete `/api/health` in 0,07 s |
-| A2b | Die Grenze von 10 MiB begrenzt nicht die Rechenzeit; eine gültige Datei mit 2500 Knoten brauchte rund 40 s. | größer | 3 und Ausgangsstand | **offen** | `tests/review/gen_big.py`; gilt ebenso für den vorhandenen Topologieimport |
+| A2b | Die Grenze von 10 MiB begrenzt nicht die Rechenzeit; eine gültige Datei mit 2500 Knoten brauchte rund 40 s. | größer | 3 und Ausgangsstand | **offen**; auf `demo/weiterentwicklung` für die Demo **gemildert** (6.4) | `tests/review/gen_big.py`; gilt ebenso für den vorhandenen Topologieimport |
 | A3 | Der Launcher startete nicht, wenn ein Proxy ohne Ausnahme für `127.0.0.1` eingestellt war. | größer | 4 | **behoben** in `9c25bc5` | `test_local_requests_ignore_a_configured_proxy` |
 | A4 | Serverfehler 500 bei Zahlen mit 400 Stellen, bei übertiefer Verschachtelung und bei nicht darstellbaren Zeichen; im letzten Fall wurde trotz Fehler eine Sitzung angelegt. | kleiner | 3 | **behoben** in `3d3ce76` | drei Tests in `tests/test_scenario_api.py`; `tests/review/api_fuzz.py` meldet keinen Fall mehr |
 | A5 | `1e400` wurde als unendliche Zahl angenommen; die danach gespeicherte Datei ließ sich nicht mehr laden. | kleiner | 3 | **behoben** in `3d3ce76` | `test_numbers_outside_the_finite_range_are_rejected` |
-| A6 | Nicht endliche Zahlen im Rumpf einer JSON-Anfrage (`POST …/scenario`, auch das vorhandene `PATCH`) führen zu Serverfehler 500 statt 422. | kleiner | 3 und Ausgangsstand | **offen** | am 25. November erneut nachgestellt; die Oberfläche kann solche Werte nicht senden |
+| A6 | Nicht endliche Zahlen im Rumpf einer JSON-Anfrage (`POST …/scenario`, auch das vorhandene `PATCH`) führen zu Serverfehler 500 statt 422. | kleiner | 3 und Ausgangsstand | **offen**; auf `demo/weiterentwicklung` **behoben** in `405c718` (6.4) | am 25. November erneut nachgestellt; die Oberfläche kann solche Werte nicht senden |
 | A7 | Gespeicherte Ansichtspositionen umgehen die Begrenzung aus Paket 2; extreme Werte führten zu Darstellungsfehlern. | kleiner | 2 und 3 | **teilweise behoben** in `4e21d7d`: Positionen jenseits von ±100 000 werden abgewiesen | `tests/review/p3_ui.cjs`: `ui_vis_far.json` und `ui_vis_pos_huge.json` werden abgewiesen. **Offen:** Positionen innerhalb der Grenze können außerhalb des sichtbaren Bereichs liegen. |
 | A7b | Topologiekoordinaten um ±1e308 erzeugen ungültige Zeichenwerte und einen leeren Graphen. | kleiner | Ausgangsstand | **offen** | `tests/review/p3_ui.cjs`: `ui_pos_1e308_spread.json` |
 | A8 | Stark hineingezoomt am Rand gegriffen, ließ sich ein Knoten größtenteils aus der Fläche ziehen. | kleiner | 2 | **behoben** in `bc116ac` | Browserprüfung N-9e; `tests/review/p2_drag.cjs` (Zeile D) |
@@ -419,7 +422,7 @@ Abschnitt 5.3 stammen aus dem Lesen des Codes.
 | B13 | Fehlt das Paket `jsonschema`, entfällt die Schemaprüfung stillschweigend (Verhalten des Ausgangsstands). | 3 | Code **unverändert**. Für das gepackte Programm prüft der Selbsttest, dass eine nur vom Schema erkennbare Abweichung abgewiesen wird (Abschnitt 4). |
 | B14 | Eine Datei mit leerem Feld `visualization` schaltet die Namensanzeige ein, eine Datei ohne das Feld nicht. | 3 | **offen**, in der Paketdokumentation genannt |
 | B15 | Beim Laden und erneuten Speichern gehen `name`, `scenario_id`, `created_at`, `metadata` und `search_configuration` einer fremden Datei verloren. | 3 | **dokumentiert** als Grenze |
-| B16 | Sitzungen werden nie aus dem Arbeitsspeicher entfernt (Verhalten des Ausgangsstands). | 3 | **offen** |
+| B16 | Sitzungen werden nie aus dem Arbeitsspeicher entfernt (Verhalten des Ausgangsstands). | 3 | **offen**; für die Demo **gemildert** (Obergrenze 100, 6.4) |
 | B17 | Die Datendateien im gepackten Programm (Schema, Oberfläche) werden gefunden. | 4 | kein Fehler gefunden; durch den Selbsttest auf Windows bestätigt |
 
 ### 5.4 Erneute Ausführung der Prüfskripte am Endstand
@@ -467,3 +470,105 @@ Windows-Paket und dessen Tests.
 - Bildexport: Firefox und Safari; Speichern-Dialog von Windows für Bilder
   (automatisiert; nur eine Rückmeldung von Hand ohne Protokoll, 4.3);
   Windows-Arbeitsplatzrechner.
+
+## 6. Öffentliche Demo (29. November 2026)
+
+Zur Demo siehe [DEPLOYMENT.md](../DEPLOYMENT.md). Dieser Abschnitt hält fest,
+was an welchem Stand geprüft wurde. Es sind automatische Prüfungen; es gab
+keine Prüfung mit Nutzenden.
+
+### 6.1 Geprüfter Stand
+
+| | |
+|---|---|
+| Adresse | https://routing-simulator-weiterentwicklung.onrender.com/ (kostenloser Render-Tarif) |
+| Zweig | `demo/weiterentwicklung`, beim Einrichten auf `0aebdce` |
+| Code gegenüber `7cf4166` | `405c718` Schutzgrenzen und A6 · `41e7bd0` Kennzeichnung · `7a68e50` Render-Konfiguration · `7541aac` Zeitgrenze der Ausfallsuche · `59c3036` Dockerfile mit 20 s; die übrigen Commits ändern nur Dokumentation und Prüfskripte |
+| Ausgelieferte Oberfläche | `assets/index-BNceY4EW.js`, derselbe Dateiname wie beim lokalen Build von `0aebdce` (Vite benennt nach Inhalt) |
+
+Welcher Commit in Render tatsächlich bereitgestellt ist, zeigt nur das
+Render-Dashboard, das von der Prüfumgebung aus nicht lesbar war. Aus dem
+Dateinamen der Oberfläche und dem beobachteten Verhalten (Zeitgrenze von 20 s,
+Kennzeichnung, Sitzungsgrenze) folgt, dass der Stand `0aebdce` oder ein
+inhaltlich gleicher läuft.
+
+### 6.2 Lokale Prüfung am Endstand des Codes
+
+| Prüfung | Ergebnis |
+|---|---|
+| Backend (`pytest`) | 169 bestanden, darunter `tests/test_demo_limits.py` mit 41 Tests |
+| Frontend (`npm run test:frontend`), Lint | 61 von 61 bestanden, Lint ohne Befund |
+| Browserprüfungen, Demo-Build und Server mit den Grenzen der Demo | 129 von 129 |
+| Browserprüfungen, regulärer Build ohne Demo-Einstellungen | 114 von 114; die Kennzeichnung fehlt (D-0) |
+| Docker-Build | nicht lokal geprüft (kein Docker); gebaut hat erst Render, eine CI für diesen Zweig lief nicht |
+
+### 6.3 Prüfung an der öffentlichen Adresse
+
+Die Browserprüfungen liefen mit einem Chromium über den Proxy der
+Prüfumgebung, die Anfragen gingen direkt an die Adresse.
+
+| Prüfung | Ergebnis |
+|---|---|
+| `EXPECT_DEMO=1 node tests/browser/run-checks.cjs <Adresse>` | **129 von 129** bestanden |
+| `python3 tests/demo/api_checks.py <Adresse>` | **13 von 13** bestanden |
+
+Abgedeckt sind: graue Kanten (K), Knotenverschieben (N), Szenario speichern und
+laden einschließlich Ansichtszustand und Fehlerfälle (S, A), PNG- und
+SVG-Export (E) sowie Kennzeichnung, Titel, Layout bei 1440, 900 und 560 Pixel
+Breite, `robots.txt`, `X-Robots-Tag`, abgewiesene Dateien und die Suche mit
+Zeitgrenze (D). Alle Netzwerkanfragen gingen an die Adresse der Demo selbst
+(D-14). Die Schnittstellenprüfung belegt:
+
+- Ungültige Zahlen (`NaN`, `-Infinity`) in Anzeigepositionen, Suchgrenze und
+  `PATCH` liefern 422 ohne Wiedergabe der Eingabe (A6).
+- Eine Szenariodatei über 1 MiB liefert 413 mit dem Code `file_too_large`, ein
+  Szenario mit 301 Knoten 422 mit `topology_too_large` nach 0,4 s, eines mit
+  300 Knoten wird geladen (3,2 s auf dem kostenlosen Tarif).
+- Nach mehr als 100 weiteren Sitzungen ist die älteste mit 404 „session not
+  found“ verworfen, die neueste abrufbar.
+- Eine Ausfallsuche auf einer 4-fach zusammenhängenden Topologie mit 120
+  Knoten bricht nach 20,9 s mit 422 und dem Code `search_time_limit` ab. Die
+  Antwort enthält weder `status` noch `result`; die Meldung nennt die geprüften
+  Kombinationen (33) und sagt, dass es kein Ergebnis gibt. Während der Suche
+  antwortete `/api/health` in 0,4 bis 0,7 s, die Sitzung blieb abrufbar.
+- Eine Suche, die rechtzeitig endet, liefert dasselbe wie ohne Grenze
+  (`test_search_that_finishes_in_time_is_identical_to_an_unlimited_one`,
+  beide Verfahren, beide 50-Knoten-Dateien, Suchgrenze 1 bis 3).
+
+Der kostenlose Tarif ist deutlich langsamer als die Prüfumgebung: Dieselbe
+Suche prüfte lokal etwa 42 ms je Kombination, auf Render rund 0,6 s. Größere
+Topologien erreichen die Zeitgrenze deshalb oft, ohne dass ein Ergebnis
+vorliegt.
+
+### 6.4 Befunde der unabhängigen Prüfung auf dem Demo-Zweig
+
+| Nr. | Stand auf `demo/weiterentwicklung` |
+|---|---|
+| A6 | **behoben** (`405c718`); gilt unabhängig von der Konfiguration |
+| A2b | **gemildert**, nur mit den Einstellungen der Demo: Dateigröße, 300 Knoten, 1000 Kanten, Zeitgrenze der Ausfallsuche. Nicht begrenzt ist die Rechenzeit anderer Anfragen innerhalb dieser Größen. Ohne die Einstellungen unverändert **offen**. |
+| B16 | **gemildert** durch die Obergrenze von 100 Sitzungen, nur mit der Einstellung der Demo; ohne sie unverändert |
+| A7, A7b, A11, A12, A13, B11, B12, B14, B15 | unverändert, siehe 5.2 und 5.3 |
+
+### 6.5 Bestehende Webanwendung und Referenzstände
+
+- Die bestehende Webanwendung (https://routing-simulator-hci-concept.onrender.com/)
+  antwortete mit HTTP 200, `/api/health` mit `{"status":"ok"}`, und lieferte
+  `assets/index-CVZZdqsZ.js` mit SHA-256
+  `7315ad9d1069ecd85884757beff6d662645910f436eeca6a54347cafba801d2a`, also
+  dieselbe Datei wie bei der Prüfung vom 26. November 2026. Sie enthält keine
+  Kennzeichnung, hat keinen Header `X-Robots-Tag`, und `/robots.txt` liefert 404.
+- `main` steht unverändert auf `e1ab78f`; die Referenzzweige
+  `claude/referenz-bachelorarbeit-ed3b68c` (`ed3b68c`),
+  `claude/referenz-vor-weiterentwicklung-99c2962` (`99c2962`) und
+  `claude/ausgangsstand-main-ba4c99a` (`ba4c99a`) sowie `feature/draggable-nodes`
+  (`ba4c99a`) zeigen auf denselben Commits wie zuvor.
+
+### 6.6 Nicht geprüft
+
+- Das Windows-Programm (Punkt 4 der Übersicht): Es läuft nicht in einem Browser;
+  für die Demo gilt nur, dass sie keine Drittserver anspricht (D-14).
+- Der in Render bereitgestellte Commit, die Einstellung „Auto-Deploy: Off“ und
+  die Dauer eines Kaltstarts nach Inaktivität.
+- Lastverhalten, mehrere gleichzeitige Nutzer, andere Browser als Chromium,
+  Touch-Bedienung, Zugriff aus einem zweiten Netz.
+- Der Docker-Build außerhalb von Render.
