@@ -16,6 +16,8 @@ const SEARCH_LIMIT_SECONDS = Number(process.env.DEMO_MAX_SEARCH_SECONDS || 20);
 module.exports = {
   name: EXPECT_DEMO ? "Demo: Kennzeichnung und Grenzen" : "Demo-Kennzeichnung fehlt im regulären Build",
   async run({ page, check, upload, FIXTURES, baseUrl, shot, consoleErrors }) {
+    const requestHosts = new Set();
+    page.on("request", request => { if (/^https?:/.test(request.url())) requestHosts.add(new URL(request.url()).host); });
     const banner = page.getByRole("note");
     if (!EXPECT_DEMO) {
       check("D-0", "Reguläre Webanwendung: keine Demo-Kennzeichnung, Titel unverändert",
@@ -126,6 +128,9 @@ module.exports = {
     check("D-13", "Eine Suche innerhalb der Zeitgrenze liefert wie bisher ein Ergebnis",
       (await page.locator('aside [role="alert"]').filter({ hasText: "abgebrochen" }).count()) === 0,
       (await page.locator('aside [role="status"]').filter({ hasText: /Kombination/ }).first().innerText()).replace(/\s+/g, " ").slice(0, 100));
+
+    check("D-14", "Alle Netzwerkanfragen dieser Prüfgruppe gehen an die eigene Adresse, keine an Drittserver",
+      requestHosts.size === 1 && requestHosts.has(new URL(baseUrl).host), [...requestHosts].join(", "));
 
     check("D-10", "Keine unerwarteten Konsolenfehler außer den erwarteten Abweisungen (413/422)",
       consoleErrors.every(message => /status of (413|422)|Failed to load resource/.test(message)), consoleErrors.join(" | ").slice(0, 160));
