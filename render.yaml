@@ -1,10 +1,17 @@
+# Öffentliche Demo der Weiterentwicklung nach der Abgabe (Zweig
+# demo/weiterentwicklung). Sie ist ein eigener Dienst und ändert nichts am
+# Dienst routing-simulator-hci-concept, der weiterhin main ausliefert.
+# Der Name ist bewusst ein anderer: Ein Blueprint mit gleichem Namen würde den
+# bestehenden Dienst überschreiben.
 services:
   - type: web
-    name: routing-simulator-hci-concept
+    name: routing-simulator-weiterentwicklung
     runtime: docker
     plan: free
     region: frankfurt
+    branch: demo/weiterentwicklung
     dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /api/health
-    autoDeployTrigger: commit
+    # Aktualisiert wird nur bewusst über „Manual Deploy“.
+    autoDeployTrigger: "off"
