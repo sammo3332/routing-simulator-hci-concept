@@ -1,15 +1,10 @@
-# Übersicht für Erik
+# Weiterentwicklung des Failover Routing Visualizers
 
-Failover Routing Visualizer · Weiterentwicklung nach der Bachelorarbeit ·
 Stand: 29. November 2026
 
-Nach der Abgabe habe ich den Visualizer an fünf Stellen weiterentwickelt. Drei
-Punkte gehen, soweit ich mich erinnere, auf Rückmeldungen aus der
-Abschlusspräsentation zurück (graue Kanten, Knoten verschieben, Bildexport),
-einer auf einen besprochenen Anwendungsfall (Szenarien), und das
-Windows-Programm war mein eigener Wunsch. Am abgegebenen Stand habe ich nichts
-verändert: Die Referenzstände der Arbeit sind gesichert, und `main` hat
-denselben Code wie vorher.
+Nach der Abgabe habe ich den Visualizer an fünf Stellen weiterentwickelt. Am
+abgegebenen Stand habe ich dabei nichts verändert: Die Referenzstände der Arbeit
+sind gesichert, und `main` hat denselben Code wie vorher.
 
 Vier der fünf Punkte lassen sich direkt im Browser ausprobieren, ohne Anmeldung
 und ohne Installation:
@@ -43,25 +38,25 @@ und mit „Knotenpositionen zurücksetzen“ wieder zurückholen.
 
 ## 3. Szenarien speichern und laden
 
-Ein besprochener Anwendungsfall war, eine Konfiguration weiterzugeben und auf
-einem anderen Rechner mit denselben Einstellungen und Ausfällen zu öffnen.
-Bisher ging der Zustand beim Schließen verloren. Jetzt schreibt „Szenario
-speichern“ Topologie, Zielknoten, Verfahren, Metrik und Ausfälle in eine
-JSON-Datei, dazu die Namensanzeige und verschobene Knotenpositionen, und
-„Szenario laden“ stellt das wieder her. Die Ergebnisse stehen nicht in der
-Datei, sondern werden beim Laden neu berechnet. Zum Ausprobieren: Topologie
-laden, eine Kante ausfallen lassen, speichern, die Seite neu laden und die Datei
-wieder öffnen.
+Bisher ging jeder eingestellte Zustand verloren, sobald man die Seite neu lud
+oder das Programm schloss. Wer eine Konfiguration auf einem anderen Rechner mit
+denselben Einstellungen und Ausfällen öffnen wollte, musste alles von Hand
+nachbauen. Jetzt schreibt „Szenario speichern“ Topologie, Zielknoten, Verfahren,
+Metrik und Ausfälle in eine JSON-Datei, dazu die Namensanzeige und verschobene
+Knotenpositionen, und „Szenario laden“ stellt das wieder her. Die Ergebnisse
+stehen nicht in der Datei, sondern werden beim Laden neu berechnet. Zum
+Ausprobieren: Topologie laden, eine Kante ausfallen lassen, speichern, die Seite
+neu laden und die Datei wieder öffnen.
 
 ## 4. Ein Windows-Programm
 
-Das war mein eigener Wunsch: Ich wollte das Werkzeug per Doppelklick starten
-können, ohne zwei Terminals und ohne Internetverbindung.
-`FailoverRoutingVisualizer.exe` öffnet die Oberfläche in einem eigenen Fenster.
-Python und Node.js sind dafür nicht nötig, und der lokale Server ist nur vom
-eigenen Rechner aus erreichbar. Das Programm ist nicht signiert, Windows kann
-deshalb warnen, und der Download von GitHub braucht eine Anmeldung
-([Anleitung](../../README.md#windows-testpaket)).
+Bisher brauchte der lokale Start Python, Node.js und zwei Terminals. Ich wollte
+den Visualizer stattdessen wie ein gewöhnliches Programm benutzen können: per
+Doppelklick starten, ohne Terminal und auch ohne Internetverbindung. `FailoverRoutingVisualizer.exe`
+öffnet die Oberfläche in einem eigenen Fenster, Python und Node.js sind nicht
+nötig, und der lokale Server ist nur vom eigenen Rechner aus erreichbar. Das
+Programm ist nicht signiert, Windows kann deshalb warnen, und der Download von
+GitHub braucht eine Anmeldung ([Anleitung](../../README.md#windows-testpaket)).
 
 ## 5. Graph als PNG oder SVG exportieren
 
@@ -86,21 +81,15 @@ vertraulichen Daten hochladen. Testdateien liegen in
 der Code der Demo auf dem Zweig
 [`demo/weiterentwicklung`](https://github.com/sammo3332/routing-simulator-hci-concept/tree/demo/weiterentwicklung).
 
-## Was geprüft ist und was offen bleibt
+## Einschränkungen
 
 Die automatischen Tests laufen ohne Fehler, auch gegen die Demo. Das
-Windows-Programm habe ich außerdem selbst auf meinem Windows-Rechner
-ausprobiert: Start, Szenario speichern und nach einem Neustart wiederherstellen,
-Laden und Neuberechnung ohne Internet sowie SVG und PNG speichern und öffnen,
-auch ohne Internet. Das hat funktioniert. Windows-Version und genaue
-Programmdatei habe ich nicht notiert; eine umfassende Abnahme war das nicht.
-
-Mit Nutzenden habe ich die neuen Funktionen nicht untersucht, die Ergebnisse der
-Benutzerstudie beziehen sich auf den damals untersuchten Stand. Offen sind
-außerdem eine automatisierte Prüfung des Windows-Dialogs „Speichern unter“,
-Windows 10 und 11 auf einem Arbeitsplatzrechner, andere Browser als Chromium und
-WebView2 sowie eine Szenariodatei auf einem zweiten Rechner. Bekannte Schwächen,
-etwa bei sehr großen Topologien und bei der Absicherung des lokalen Servers im
-Windows-Programm, sind nicht behoben. Die Einzelheiten stehen im
-[Prüfbericht](PRUEFBERICHT.md), einen Überblick über alle Zweige gibt die
-[Übergabe](UEBERGABE.md).
+Windows-Programm habe ich auf meinem eigenen Windows-Rechner ausprobiert, auch
+ohne Internet, allerdings an einem früheren Testpaket und ohne Protokoll; eine
+umfassende Abnahme war das nicht. Mit Nutzenden habe ich die neuen Funktionen
+nicht untersucht, die Ergebnisse der Benutzerstudie beziehen sich auf den damals
+untersuchten Stand. Nicht geprüft sind außerdem andere Browser als Chromium,
+Windows 10 und 11 auf einem Arbeitsplatzrechner und eine Szenariodatei auf einem
+zweiten Rechner. Bekannte Schwächen, etwa bei sehr großen Topologien, sind nicht
+behoben. Die Einzelheiten stehen im [Prüfbericht](PRUEFBERICHT.md), einen
+Überblick über alle Zweige gibt die [Übergabe](UEBERGABE.md).
