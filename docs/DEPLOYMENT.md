@@ -113,11 +113,22 @@ Grenze für Knoten, Kanten und Sitzungen); das gilt auch für das Windows-Progra
 | `FRV_MAX_UPLOAD_BYTES` | 1 048 576 | Größe jeder hochgeladenen Datei (Topologie und Szenario). Die Grenze wird beim Lesen durchgesetzt, nicht erst danach. |
 | `FRV_MAX_NODES`, `FRV_MAX_EDGES` | 300 und 1000 | Größe der Topologie. Bei Szenarien wird sie vor der Neuberechnung geprüft. Die Meldung nennt Anzahl und Grenze. |
 | `FRV_MAX_SESSIONS` | 100 | Zahl der im Arbeitsspeicher gehaltenen Sitzungen. Die am längsten unbenutzte wird verworfen; ihr Besitzer erhält dann „session not found“. |
+| `FRV_MAX_SEARCH_SECONDS` | 20 | Zeitgrenze der automatischen Ausfallsuche (siehe unten). |
 | `FRV_NOINDEX` | 1 | `robots.txt` und Header `X-Robots-Tag: noindex, nofollow`. |
 
 Zusätzlich gilt in diesem Zweig ohne Konfiguration: Nicht endliche Zahlen im
 Rumpf einer Anfrage (`NaN`, `Infinity`) werden mit 422 abgewiesen statt mit
 einem Serverfehler (Befund A6). Tests: `tests/test_demo_limits.py`.
+
+**Zeitgrenze der Ausfallsuche.** Eine Suche, die länger als 20 Sekunden dauert,
+wird abgebrochen. Der Abbruch ist ein Fehler und kein Ergebnis: Die Antwort
+enthält weder „gefunden“ noch „nicht gefunden“, und die Oberfläche zeigt im
+Bereich „Automatische Prüfung“ eine Meldung, die das ausdrücklich sagt und die
+Zahl der bis dahin geprüften Kombinationen nennt. Eine Suche, die rechtzeitig
+fertig wird, liefert genau dasselbe Ergebnis wie ohne Grenze, denn Reihenfolge
+und Prüfung der Kombinationen ändern sich nicht (Test
+`test_search_that_finishes_in_time_is_identical_to_an_unlimited_one`). Ohne die
+Variable gibt es keine Grenze, auch im Windows-Programm.
 
 Die Zahlen sind gewählt, nicht auf Render gemessen. Zur Einordnung: Lokal
 rechnete der Kern für 300 Knoten und 900 Kanten 0,14 s (kürzester Pfad) und
@@ -126,10 +137,11 @@ langsamer.
 
 ### Was die Demo nicht schützt
 
-- Die automatische Ausfallsuche hat weiter keine Zeitgrenze. Bei einer großen,
-  gut vermaschten Topologie und der Suchgrenze 3 kann sie sehr lange rechnen
-  (Befund A2b). Die Größengrenzen mildern das nur. Hilft nur ein Neustart über
-  **Manual Deploy › Restart service**.
+- Der Rechenaufwand anderer Anfragen ist nur durch die Größengrenzen
+  begrenzt (Befund A2b: gemildert, nicht behoben). Die Ausfallsuche hat eine
+  Zeitgrenze; bei großen Topologien bricht sie deshalb oft ab, statt ein
+  Ergebnis zu liefern. Läuft eine Suche trotzdem aus dem Ruder, hilft ein
+  Neustart über **Manual Deploy › Restart service**.
 - Es gibt keine Anmeldung und keine Begrenzung der Anfragen je Absender. Die
   Adresse ist nicht indexiert, aber für alle erreichbar, die sie kennen.
 - Der kostenlose Plan hält den Dienst nach Inaktivität an. Beim nächsten Aufruf
