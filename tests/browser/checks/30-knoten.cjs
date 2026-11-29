@@ -88,7 +88,7 @@ module.exports = {
     check("N-4a", "Ziel, Metrik, Routenhervorhebung und Verfahren erhalten die Anordnung",
       same(await graphPosition("B"), movedB) && same(await graphPosition("T"), movedT));
 
-    // --- Aboreszenzpfeile ----------------------------------------------------
+    // --- Arboreszenzpfeile ----------------------------------------------------
     await clickEdge("B", "T");
     const arrow = () => edge("B", "T").locator('line[marker-end="url(#tree-arrow)"]').evaluate(line => ({
       x1: Number(line.getAttribute("x1")), y1: Number(line.getAttribute("y1")),
@@ -96,13 +96,13 @@ module.exports = {
     }));
     const arrowBefore = await arrow();
     const distanceToTarget = Math.hypot(arrowBefore.x2 - movedT.x, arrowBefore.y2 - movedT.y);
-    check("N-7a", "Aboreszenzpfeil beginnt am verschobenen Knoten", same({ x: arrowBefore.x1, y: arrowBefore.y1 }, movedB));
+    check("N-7a", "Arboreszenzpfeil beginnt am verschobenen Knoten", same({ x: arrowBefore.x1, y: arrowBefore.y1 }, movedB));
     check("N-7b", "Pfeilspitze endet sichtbar am Rand des Zielknotens (Radius 16)",
       distanceToTarget > 16 && distanceToTarget < 24, `Abstand zur Knotenmitte ${distanceToTarget.toFixed(1)}`);
     await dragNode("B", 30, -60);
     const draggedB = await graphPosition("B");
     const arrowAfter = await arrow();
-    check("N-7c", "Aboreszenzpfeil folgt dem verschobenen Knoten", same({ x: arrowAfter.x1, y: arrowAfter.y1 }, draggedB));
+    check("N-7c", "Arboreszenzpfeil folgt dem verschobenen Knoten", same({ x: arrowAfter.x1, y: arrowAfter.y1 }, draggedB));
     await shot("bonsai_verschoben.png", graphSection);
     await strategy(/Kürzester Pfad/);
     await choose("Zielknoten", "A");
@@ -157,7 +157,7 @@ module.exports = {
     await dragNode("B", 40, -40);
     await upload(FIXTURES.other);
     check("N-10a", "Andere Topologie: keine manuelle Anordnung übernommen", await resetButton.isDisabled());
-    // Diese Topologie besitzt zwei Aboreszenzen.
+    // Diese Topologie besitzt zwei Arboreszenzen.
     await strategy(/Bonsai \(Greedy\)/);
     await dragNode("1", 50, 30);
     const draggedOther = await graphPosition("1");
@@ -165,8 +165,8 @@ module.exports = {
     const treeCount = await treeSelect.locator("option").count();
     await treeSelect.selectOption({ index: treeCount - 1 });
     await settle();
-    check("N-4b", "Wechsel der angezeigten Aboreszenz erhält die Anordnung",
-      treeCount > 1 && same(await graphPosition("1"), draggedOther), `${treeCount} Aboreszenzen wählbar`);
+    check("N-4b", "Wechsel der angezeigten Arboreszenz erhält die Anordnung",
+      treeCount > 1 && same(await graphPosition("1"), draggedOther), `${treeCount} Arboreszenzen wählbar`);
     await shot("bonsai_zweiter_baum.png", graphSection);
     await upload(FIXTURES.small);
     check("N-10b", "Erneuter Import nach Topologiewechsel: ursprüngliche Positionen",

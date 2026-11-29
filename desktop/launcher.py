@@ -742,7 +742,7 @@ def exported_svg_is_expected(text: str | None) -> bool:
     """Ist der Text eine eigenständige SVG-Datei der Topologie im eingestellten Zustand?
 
     Geprüft wird als XML (nicht nur die Endung): Namensraum und Größe, die vier
-    Knoten, mindestens ein Aboreszenzpfeil, Kopfzeile und Legende, keine
+    Knoten, mindestens ein Arboreszenzpfeil, Kopfzeile und Legende, keine
     Verweise nach außen und keine Bedienelemente.
     """
     try:
@@ -769,7 +769,7 @@ def exported_svg_is_expected(text: str | None) -> bool:
         and bool(arrows)
         and not references
         and not interactive
-        and {"smoke-test", "Bonsai (Greedy)", "Legende", "Gewählte Aboreszenz"} <= texts
+        and {"smoke-test", "Bonsai (Greedy)", "Legende", "Gewählte Arboreszenz"} <= texts
     )
 
 

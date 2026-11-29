@@ -19,7 +19,7 @@ export function graphLegendItems(colors, hasBonsai) {
     { id: "node-target", kind: "dot", glyph: "●", color: colors.GOLD, label: "Zielknoten" },
   ];
   if (hasBonsai) {
-    items.push({ id: "tree", kind: "arrow", glyph: "━━▶", color: TREE_COLOR, label: "Gewählte Aboreszenz" });
+    items.push({ id: "tree", kind: "arrow", glyph: "━━▶", color: TREE_COLOR, label: "Gewählte Arboreszenz" });
   }
   return items;
 }

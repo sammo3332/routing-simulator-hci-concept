@@ -35,7 +35,7 @@ test("Einzahl und Mehrzahl der Kantenausfälle", () => {
   );
 });
 
-test("Bonsai nennt Aboreszenzen und betroffene Knoten", () => {
+test("Bonsai nennt Arboreszenzen und betroffene Knoten", () => {
   const text = buildInterpretation({
     ...base,
     strategy: "bonsai_greedy",
@@ -49,7 +49,7 @@ test("Bonsai nennt Aboreszenzen und betroffene Knoten", () => {
   });
   assert.equal(
     text,
-    "Bonsai mit 1 Aboreszenzen; 1 aktiver Kantenausfall (a A–T); 1 umgeleitete Route (B); "
+    "Bonsai mit 1 Arboreszenzen; 1 aktiver Kantenausfall (a A–T); 1 umgeleitete Route (B); "
       + "1 physisch unerreichbare Knoten (X); 1 Routingfehler trotz physischer Verbindung (A). "
       + "Zielknoten: A. Erfolgreich zugestellt: 2/4.",
   );

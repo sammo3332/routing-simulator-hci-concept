@@ -11,7 +11,7 @@ const { pathToFileURL } = require("node:url");
 const COLORS = { T1: "#39ff14", T2: "#c084fc", RED: "#ff4040", GOLD: "#fbbf24", IDLE: "#64708a", TREE: "#a78bfa" };
 const BACKGROUND = "#131720";
 const SEPARATOR = "#252b3b";
-// Der Aboreszenzpfeil wird mit Deckkraft 0,92 über den Hintergrund gezeichnet.
+// Der Arboreszenzpfeil wird mit Deckkraft 0,92 über den Hintergrund gezeichnet.
 const TREE_ON_BACKGROUND = "#9b82e9";
 const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
@@ -314,7 +314,7 @@ module.exports = {
       bonsaiSvgData.scene.nodes.map(node => `${node.id}:${node.stroke}`).join(" "));
 
     const arrowsLive = liveBonsai.edges.flatMap(edge => edge.lines).filter(line => line.marker).length;
-    check("E-7", "Bonsai: Pfeile der gewählten Aboreszenz samt Pfeilspitze sind im SVG",
+    check("E-7", "Bonsai: Pfeile der gewählten Arboreszenz samt Pfeilspitze sind im SVG",
       arrowsLive > 0 && bonsaiSvgData.arrows === arrowsLive && bonsaiSvgData.markers === 1,
       `${bonsaiSvgData.arrows} Pfeile, Ansicht ${arrowsLive}`);
 
@@ -328,16 +328,16 @@ module.exports = {
 
     const legendLive = await liveLegend();
     const legendSvg = bonsaiSvgData.legend;
-    check("E-9", "Legende im SVG entspricht der Legende der Oberfläche: Einträge, Reihenfolge und Farben (mit Aboreszenz)",
+    check("E-9", "Legende im SVG entspricht der Legende der Oberfläche: Einträge, Reihenfolge und Farben (mit Arboreszenz)",
       JSON.stringify(legendSvg.map(entry => [entry.label, entry.color]))
         === JSON.stringify(legendLive.map(entry => [entry.label, rgbToHex(entry.color)]))
-        && legendSvg.at(-1).label === "Gewählte Aboreszenz",
+        && legendSvg.at(-1).label === "Gewählte Arboreszenz",
       legendSvg.map(entry => entry.label).join(" | "));
 
     const headerTexts = bonsaiSvgData.texts.join(" | ");
-    check("E-10", "Kopfzeile nennt Topologie, Zielknoten, Routingverfahren, Ausfälle und die gezeigte Aboreszenz",
+    check("E-10", "Kopfzeile nennt Topologie, Zielknoten, Routingverfahren, Ausfälle und die gezeigte Arboreszenz",
       /bonsai-routing-failure-demo/.test(headerTexts) && /Quelle A \(A\)/.test(headerTexts)
-        && /Bonsai \(Greedy\)/.test(headerTexts) && /AUSFÄLLE \| 1/.test(headerTexts) && /ABORESZENZ \| T1/.test(headerTexts),
+        && /Bonsai \(Greedy\)/.test(headerTexts) && /AUSFÄLLE \| 1/.test(headerTexts) && /ARBORESZENZ \| T1/.test(headerTexts),
       headerTexts.slice(0, 160));
 
     const bonsaiPng = await exportPng();
@@ -348,7 +348,7 @@ module.exports = {
         && bonsaiPng.bytes.subarray(0, 8).equals(PNG_SIGNATURE) && bonsaiPngSize.width >= 1600
         && bonsaiPixels.width === bonsaiPngSize.width && bonsaiPixels.height === bonsaiPngSize.height,
       `${bonsaiPng.suggested} ${bonsaiPngSize.width}×${bonsaiPngSize.height}, ${bonsaiPng.bytes.length} Bytes`);
-    check("E-12", "PNG ist nicht leer: dunkler Hintergrund, undurchsichtig, Routen-, Ausfall-, Ziel- und Aboreszenzfarben vorhanden",
+    check("E-12", "PNG ist nicht leer: dunkler Hintergrund, undurchsichtig, Routen-, Ausfall-, Ziel- und Arboreszenzfarben vorhanden",
       bonsaiPixels.opaque && bonsaiPixels.corner.slice(0, 3).join() === "19,23,32" && bonsaiPixels.nonBackgroundRatio > 0.01
         && bonsaiPixels.counts.RED > 100 && bonsaiPixels.counts.GOLD > 100 && bonsaiPixels.counts.T2 > 100
         && bonsaiPixels.counts.TREE > 100 && bonsaiPixels.counts.IDLE > 100,
@@ -462,18 +462,18 @@ module.exports = {
     const shortestSvg = await exportSvg();
     const shortestData = await analyseSvg(shortestSvg.text);
     const shortestLive = await liveScene();
-    check("E-25", "Kürzester Pfad mit Kantenausfall: Kanten und Knoten wie in der Ansicht, keine Aboreszenz in Legende und Kopfzeile, Ausfall mit Kreuz",
+    check("E-25", "Kürzester Pfad mit Kantenausfall: Kanten und Knoten wie in der Ansicht, keine Arboreszenz in Legende und Kopfzeile, Ausfall mit Kreuz",
       JSON.stringify(shortestData.scene.edges) === JSON.stringify(shortestLive.edges)
-        && !shortestData.legend.some(entry => entry.label === "Gewählte Aboreszenz") && shortestData.arrows === 0
-        && !/ABORESZENZ/.test(shortestData.texts.join(" | "))
+        && !shortestData.legend.some(entry => entry.label === "Gewählte Arboreszenz") && shortestData.arrows === 0
+        && !/ARBORESZENZ/.test(shortestData.texts.join(" | "))
         && shortestData.scene.edges.filter(edge => edge.crosses.includes("×")).length === 1
         && /Kürzester Pfad \(Hop-Anzahl\)/.test(shortestData.texts.join(" | ")),
       shortestData.texts.slice(0, 12).join(" | "));
     const shortestPng = await exportPng();
     const shortestPixels = await pixels(shortestPng.bytes);
-    check("E-26", "Kürzester Pfad: PNG mit Ausfall-, Ziel- und Routenfarben, praktisch ohne Aboreszenzfarbe, Rand sauber",
+    check("E-26", "Kürzester Pfad: PNG mit Ausfall-, Ziel- und Routenfarben, praktisch ohne Arboreszenzfarbe, Rand sauber",
       shortestPixels.counts.RED > 100 && shortestPixels.counts.GOLD > 100
-        // Einzelne Randpixel der violetten früheren Route liegen nah an der Farbe des Aboreszenzpfeils.
+        // Einzelne Randpixel der violetten früheren Route liegen nah an der Farbe des Arboreszenzpfeils.
         && shortestPixels.counts.TREE < bonsaiPixels.counts.TREE / 5
         && shortestPixels.dirtyFrame === 0, JSON.stringify(shortestPixels.counts));
 

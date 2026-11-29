@@ -20,7 +20,7 @@ export function buildInterpretation({
   const failures = failedEdgeCount === 1
     ? "1 aktiver Kantenausfall"
     : `${failedEdgeCount} aktive Kantenausfälle`;
-  return `${strategy === "bonsai_greedy" ? `Bonsai mit ${edgeConnectivity} Aboreszenzen; ` : ""}`
+  return `${strategy === "bonsai_greedy" ? `Bonsai mit ${edgeConnectivity} Arboreszenzen; ` : ""}`
     + `${failures} (${failedEdgeSummary}); `
     + `${reroutedNodeIds.length} umgeleitete Route${reroutedNodeIds.length === 1 ? "" : "n"}`
     + `${nodeList(reroutedNodeIds, 5)}; `

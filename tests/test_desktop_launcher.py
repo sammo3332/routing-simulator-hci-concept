@@ -346,7 +346,7 @@ class FakePage:
     def exported_svg(self) -> str:
         if self.broken_export == "svg":
             return "<svg xmlns='http://www.w3.org/2000/svg'><g>"  # nicht wohlgeformt
-        labels = ["smoke-test", "Bonsai (Greedy)", "Legende", "Gewählte Aboreszenz"]
+        labels = ["smoke-test", "Bonsai (Greedy)", "Legende", "Gewählte Arboreszenz"]
         return (
             '<?xml version="1.0" encoding="UTF-8"?>'
             '<svg xmlns="http://www.w3.org/2000/svg" width="880" height="552">'

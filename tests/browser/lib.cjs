@@ -80,7 +80,7 @@ function createContext({ page, baseUrl, shotDir, results }) {
   });
   // Farbe und Deckkraft der Grundlinie einer Kante. Die Gruppe enthält der
   // Reihe nach: Klickfläche, ggf. violette Unterlage der früheren Route,
-  // Grundlinie, ggf. Aboreszenzpfeil und Auswahlmarkierung.
+  // Grundlinie, ggf. Arboreszenzpfeil und Auswahlmarkierung.
   const edgeStroke = (source, target) => edge(source, target).evaluate(group => {
     const lines = [...group.querySelectorAll("line")]
       .filter(item => item.getAttribute("stroke") !== "transparent" && !item.getAttribute("marker-end"))

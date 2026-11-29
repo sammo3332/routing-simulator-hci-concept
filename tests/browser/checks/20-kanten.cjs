@@ -45,7 +45,7 @@ module.exports = {
     await strategy(/Bonsai \(Greedy\)/);
     await shot("klein_bonsai.png", graphSection);
     const arrows = await page.locator('line[marker-end="url(#tree-arrow)"]').count();
-    check("K-6", "Aboreszenzpfeile bleiben im Bonsai-Modus sichtbar", arrows > 0, `${arrows} Pfeile`);
+    check("K-6", "Arboreszenzpfeile bleiben im Bonsai-Modus sichtbar", arrows > 0, `${arrows} Pfeile`);
 
     // Größere Topologien.
     await upload(FIXTURES.large);

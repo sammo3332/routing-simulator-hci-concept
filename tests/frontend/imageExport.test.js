@@ -114,7 +114,7 @@ test("legend lists the same entries as the interface, Bonsai adds the arborescen
   ]);
   const bonsai = graphLegendItems(colors, true);
   assert.equal(bonsai.length, plain.length + 1);
-  assert.equal(bonsai.at(-1).label, "Gewählte Aboreszenz");
+  assert.equal(bonsai.at(-1).label, "Gewählte Arboreszenz");
   assert.ok(bonsai.every(item => item.glyph && ["line", "failed", "dot", "arrow"].includes(item.kind)));
 });
 
@@ -133,7 +133,7 @@ test("header names topology, target, method and failures; Bonsai adds the tree",
     failureCount: 0, treeId: "T2", routeDisplay: "Route von C",
   }, headerColors);
   assert.deepEqual(bonsai.map(item => [item.label, item.value]).slice(2), [
-    ["Routingverfahren", "Bonsai (Greedy)"], ["Ausfälle", "0"], ["Aboreszenz", "T2"], ["Routenanzeige", "Route von C"],
+    ["Routingverfahren", "Bonsai (Greedy)"], ["Ausfälle", "0"], ["Arboreszenz", "T2"], ["Routenanzeige", "Route von C"],
   ]);
   assert.equal(bonsai[3].color, headerColors.ok);
 });

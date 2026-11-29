@@ -145,7 +145,7 @@ export function pngScale(width, height) {
 }
 
 // Kopfzeile des Bildes: Topologie, Zielknoten, Routingverfahren und Zahl der
-// Ausfälle; bei Bonsai zusätzlich die angezeigte Aboreszenz und, wenn nicht alle
+// Ausfälle; bei Bonsai zusätzlich die angezeigte Arboreszenz und, wenn nicht alle
 // Routen zu sehen sind, die gewählte Routenanzeige.
 export function exportHeaderItems(details, colors) {
   const strategy = details.strategy === "bonsai_greedy"
@@ -161,7 +161,7 @@ export function exportHeaderItems(details, colors) {
       color: details.failureCount ? colors.failure : colors.ok,
     },
   ];
-  if (details.treeId) items.push({ label: "Aboreszenz", value: details.treeId, color: colors.strategy });
+  if (details.treeId) items.push({ label: "Arboreszenz", value: details.treeId, color: colors.strategy });
   if (details.routeDisplay) items.push({ label: "Routenanzeige", value: details.routeDisplay, color: colors.muted });
   return items;
 }

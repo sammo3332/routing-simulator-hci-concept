@@ -335,7 +335,7 @@ export default function App() {
             {bonsai && (
               <>
                 <SelectField
-                  label="Aboreszenz anzeigen"
+                  label="Arboreszenz anzeigen"
                   value={selectedTree?.tree_id ?? selectedTreeId}
                   onChange={setSelectedTreeId}
                   options={treeOptions}
