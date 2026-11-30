@@ -20,12 +20,13 @@ Kanten ohne Route waren so dunkel und durchscheinend gezeichnet, dass sie sich
 auf einem Beamer kaum erkennen ließen. Bei „Keine Route hervorheben“ betraf das
 die ganze Topologie. Jetzt sind sie deckend und heller gezeichnet, in einem Grau,
 das es in der Oberfläche schon gab, und die Legende erklärt sie als „Kante ohne
-Route“. Den Unterschied sieht man am besten mit `synthetic_50_nodes.json` und
-„Keine Route hervorheben“.
+Route“. Die Bilder zeigen Germany50 (`germany50.xml`, Ziel Aachen) mit „Keine
+Route hervorheben“ vor und nach der Änderung, mit gleichem Fenster, Zoom und
+Ausschnitt.
 
 | Vorher | Nachher |
 |---|---|
-| <img src="screenshots/paket-1/gross_keine_route_vorher.png" width="220" alt="50 Knoten mit „Keine Route hervorheben“, vorher"> | <img src="screenshots/paket-1/gross_keine_route_nachher.png" width="220" alt="50 Knoten mit „Keine Route hervorheben“, nachher"> |
+| <img src="screenshots/paket-1/germany50_keine_route_vorher.png" width="280" alt="Germany50 mit „Keine Route hervorheben“, vorher: die grauen Kanten sind kaum zu sehen"> | <img src="screenshots/paket-1/germany50_keine_route_nachher.png" width="280" alt="Germany50 mit „Keine Route hervorheben“, nachher: die Kanten sind deutlich sichtbar"> |
 
 ## 2. Knoten verschieben
 
@@ -33,7 +34,7 @@ Einzelne Knoten ließen sich schon in `main` verschieben, aber mit drei
 Schwächen: Man konnte sie aus der Zeichenfläche hinausziehen, der Tooltip eines
 weit verschobenen Knotens erschien an der falschen Stelle, und die Pfeilspitzen
 der Arboreszenz verschwanden unter dem Knoten. Das ist behoben. Gut zu sehen ist
-es mit `bonsai_routing_failure.json` und „Bonsai (Greedy)“: einen Knoten ziehen
+es mit `germany50.xml` und „Bonsai (Greedy)“: zum Beispiel Hannover weit ziehen
 und mit „Knotenpositionen zurücksetzen“ wieder zurückholen.
 
 ## 3. Szenarien speichern und laden
@@ -45,15 +46,15 @@ nachbauen. Jetzt schreibt „Szenario speichern“ Topologie, Zielknoten, Verfah
 Metrik und Ausfälle in eine JSON-Datei, dazu die Namensanzeige und verschobene
 Knotenpositionen, und „Szenario laden“ stellt das wieder her. Die Ergebnisse
 stehen nicht in der Datei, sondern werden beim Laden neu berechnet. Zum
-Ausprobieren: Topologie laden, eine Kante ausfallen lassen, speichern, die Seite
-neu laden und die Datei wieder öffnen.
+Ausprobieren: `germany50.xml` laden, eine Kante ausfallen lassen, speichern, die
+Seite neu laden und die Datei wieder öffnen.
 
 ## 4. Ein Windows-Programm
 
 Bisher brauchte der lokale Start Python, Node.js und zwei Terminals. Ich wollte
 den Visualizer stattdessen wie ein gewöhnliches Programm benutzen können: per
-Doppelklick starten, ohne Terminal und auch ohne Internetverbindung. `FailoverRoutingVisualizer.exe`
-öffnet die Oberfläche in einem eigenen Fenster, Python und Node.js sind nicht
+Doppelklick starten, ohne Terminal und auch ohne Internetverbindung.
+`FailoverRoutingVisualizer.exe` öffnet die Oberfläche in einem eigenen Fenster, Python und Node.js sind nicht
 nötig, und der lokale Server ist nur vom eigenen Rechner aus erreichbar. Das
 Programm ist nicht signiert, Windows kann deshalb warnen, und der Download von
 GitHub braucht eine Anmeldung ([Anleitung](../../README.md#windows-testpaket)).
@@ -64,10 +65,11 @@ Bisher blieb nur ein Bildschirmfoto, das lediglich den sichtbaren Ausschnitt
 samt Bedienelementen zeigt. Die Schaltflächen „SVG“ und „PNG“ über dem Graphen
 speichern jetzt ein Bild der gesamten Topologie im aktuellen Zustand, mit
 Kopfzeile und Legende und unabhängig vom Zoom. Beim Bildexport wird das Routing
-nicht neu berechnet. Zum Ausprobieren: Topologie laden, stark hineinzoomen und
-„PNG“ klicken.
+nicht neu berechnet. Zum Ausprobieren: `germany50.xml` laden, zwei Kanten
+ausfallen lassen, stark hineinzoomen und „PNG“ klicken. Das Bild unten ist ein
+Export davon (ohne Zoom, Ziel Aachen, ausgefallen: Hannover–Bremen, Augsburg–München).
 
-<img src="bildexport-beispiele/bonsai-ausfall.png" width="280" alt="Exportiertes Bild: Bonsai-Topologie mit einem Ausfall, Kopfzeile und Legende">
+<img src="bildexport-beispiele/germany50-zwei-ausfaelle.png" width="290" alt="Exportiertes Bild: Germany50 mit zwei ausgefallenen Kanten, Kopfzeile und Legende">
 
 ## Zur Demo
 
@@ -76,7 +78,9 @@ im Arbeitsspeicher des Servers und gehen mit der Zeit verloren; ein gespeicherte
 Szenario lässt sich danach wieder laden. Dateien dürfen höchstens 1 MiB groß
 sein, eine Topologie höchstens 300 Knoten und 1000 Kanten haben, und die
 Ausfallsuche bricht nach 20 Sekunden ohne Ergebnis ab. Bitte keine
-vertraulichen Daten hochladen. Testdateien liegen in
+vertraulichen Daten hochladen. Als Beispiel dient durchgängig `germany50.xml`, die
+SNDlib-Topologie aus der Arbeit; sie liegt nicht im Repository. Kleine Testdateien
+liegen in
 [`tests/fixtures/`](https://github.com/sammo3332/routing-simulator-hci-concept/tree/demo/weiterentwicklung/tests/fixtures),
 der Code der Demo auf dem Zweig
 [`demo/weiterentwicklung`](https://github.com/sammo3332/routing-simulator-hci-concept/tree/demo/weiterentwicklung).
