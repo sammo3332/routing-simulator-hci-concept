@@ -577,3 +577,36 @@ vorliegt.
 - Lastverhalten, mehrere gleichzeitige Nutzer, andere Browser als Chromium,
   Touch-Bedienung, Zugriff aus einem zweiten Netz.
 - Der Docker-Build außerhalb von Render.
+
+### 6.7 Beispielbilder der Übersicht (30. November 2026)
+
+Die Übersicht verwendet als Beispiel durchgängig `germany50.xml` (SNDlib, 50
+Knoten, 88 Kanten) statt der synthetischen Testdatei. Die synthetischen
+Testdateien und die früheren Bilder bleiben unverändert im Repository.
+
+- **Datei:** Die Datei kommt vom Autor. Sie war weder im Repository noch in einem
+  der 25 Zweige oder deren Verlauf vorhanden. Ihre SHA-256-Prüfsumme
+  `9dcb4fe4a213e7c2f993263d4f387468a68f83d9f723247cf606984e87f347e2` entspricht
+  der Angabe des Autors (nach dem Entpacken nachgerechnet). Die Datei wurde
+  unverändert importiert, nicht im Repository abgelegt und nicht auf die
+  öffentliche Demo hochgeladen.
+- **Vorher und nachher:** Die beiden Bilder `screenshots/paket-1/germany50_keine_route_vorher.png`
+  und `…_nachher.png` stammen aus zwei unveränderten Builds: `8bb6823` (Vorgänger)
+  und `e06c35e` (Kanten ohne Route). Einstellungen bei beiden: Ziel Aachen,
+  Kürzester Pfad, Hop-Anzahl, „Keine Route hervorheben“, Fenster 1440 × 900,
+  Skalierung 2, Zoom 102 % ohne Verschieben, Aufnahme der Graphkarte (2230 × 1580
+  Pixel). Die Knotenpositionen sind bei beiden identisch (Hash
+  `a54525cdb96fc039`). Ein Pixelvergleich zeigt Unterschiede nur an den Kanten und
+  in der Legende (71 908 von 3 523 400 Pixeln).
+- **Exportbild:** `bildexport-beispiele/germany50-zwei-ausfaelle.png` wurde über
+  die Schaltfläche „PNG“ erzeugt, an einem lokalen Build des Codes von `bb457fc`
+  ohne Demo-Kennzeichnung (`VITE_DEMO` nicht gesetzt). Der Quelltext der
+  Oberfläche ist gegenüber dem ausgelieferten Demo-Stand `dcc131d` unverändert.
+  Ausgefallen: L47 (Hannover–Bremen) und L79 (Augsburg–München), Ziel Aachen,
+  Kürzester Pfad, ohne Zoom.
+- **Erzeugung:** `tests/demo/beispielbilder_germany50.cjs` (Playwright, nicht Teil
+  von `npm test` oder der CI). Die Bilder stammen unmittelbar aus der laufenden
+  Anwendung und wurden nicht nachbearbeitet.
+- **Hinweise zum Ausprobieren:** Die Schritte der Übersicht (Hannover ziehen und
+  zurücksetzen, Szenario speichern, Seite neu laden, Datei wieder öffnen) wurden
+  lokal mit dieser Datei durchgespielt, nicht an der öffentlichen Demo.
